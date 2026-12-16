@@ -10,9 +10,9 @@ import {
   type CloudDataSource,
 } from './cloud';
 import type { DataSource } from './data-source';
-import { createLocalDataSource } from './local-data-source';
+import { getDemoSource } from './demo';
 import { createSampleData } from './sample-data';
-import { DEMO_DATA_KEY, getMode, setMode, subscribeMode, type DataMode } from './session';
+import { getMode, setMode, subscribeMode, type DataMode } from './session';
 
 export interface DataContextValue {
   mode: DataMode | null;
@@ -37,9 +37,6 @@ export interface DataContextValue {
 }
 
 export const DataContext = createContext<DataContextValue | null>(null);
-
-let demoSource: DataSource | null = null;
-const getDemoSource = () => (demoSource ??= createLocalDataSource(DEMO_DATA_KEY));
 
 let cloudSource: { userId: string; source: CloudDataSource } | null = null;
 function getCloudSource(user: AccountUser): CloudDataSource {
