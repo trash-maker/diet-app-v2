@@ -1,6 +1,7 @@
 import {
   MEAL_SLOTS,
   addDays,
+  addExtra,
   emptyAppData,
   setMeal,
   startOfWeek,
@@ -128,5 +129,6 @@ export function createSampleData(today: IsoDate): AppData {
       if (portions.length > 0) data = setMeal(data, addDays(monday, day), slot, portions, DESCRIPTIONS[day]?.[slot]);
     }
   });
-  return data;
+  // Un prodotto che non viene dai pasti, per mostrare che se ne possono aggiungere.
+  return addExtra(data, monday, { id: 'caffe', name: 'Caffè', quantity: 250, unit: 'g', aisle: 'pantry' });
 }

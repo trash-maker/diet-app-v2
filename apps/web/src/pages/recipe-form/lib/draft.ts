@@ -1,4 +1,5 @@
 import { MEAL_SLOTS, type Aisle, type Ingredient, type MealSlot, type Recipe, type Unit, type Weekday } from '@diet-app/nutrition';
+import { parseQuantity } from '@/lib/quantity';
 
 export interface IngredientDraft {
   /** Chiave stabile della riga nel modulo. */
@@ -40,12 +41,6 @@ export function draftFromRecipe(recipe: Recipe | undefined, newKey: () => string
     notes: recipe.notes,
     excludedDays: { ...recipe.excludedDays },
   };
-}
-
-/** Numero da un testo come "1,5" o "70"; `null` se non è un numero positivo. */
-export function parseQuantity(text: string): number | null {
-  const value = Number(text.trim().replace(',', '.'));
-  return text.trim() !== '' && Number.isFinite(value) && value > 0 ? value : null;
 }
 
 const filled = (row: IngredientDraft) => row.name.trim() !== '';

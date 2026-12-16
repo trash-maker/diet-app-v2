@@ -6,6 +6,12 @@
   gap: 16px;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .groups {
   columns: 3 300px;
   column-gap: 16px;
