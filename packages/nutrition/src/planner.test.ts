@@ -11,7 +11,9 @@ import {
   countAllowedRecipes,
   emptyAppData,
   formatQuantity,
+  isEmptyAppData,
   lastServedBefore,
+  mergeAppData,
   parseAppData,
   removeExtra,
   portionsToAssignments,
@@ -255,5 +257,38 @@ describe('prodotti aggiunti a mano', () => {
     expect(parseAppData(JSON.parse(JSON.stringify(data)))).toEqual(data);
     const raw = { version: 1, extras: { '2026-12-14': [{ id: 'x', name: '' }, { name: 'Pane' }, { id: 'p', name: 'Pane', quantity: -1, unit: 'pz', aisle: 'pantry' }], ieri: [coffee] } };
     expect(parseAppData(raw)?.extras).toEqual({ '2026-12-14': [{ id: 'p', name: 'Pane', quantity: null, unit: 'pz', aisle: 'pantry' }] });
+  });
+});
+
+describe('unione dei dati (dalla demo all’account)', () => {
+  it('aggiunge solo ciò che manca e non sovrascrive', () => {
+    let account = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'salmon', participantIds: ['anna'] }]);
+    account = toggleChecked(account, '2026-12-14', 'salmone|g');
+    let demo: AppData = {
+      ...base(),
+      participants: [{ id: 'anna', name: 'Anna (demo)', tone: 'pink', usualSlots: [] }, { id: 'zoe', name: 'Zoe', tone: 'violet', usualSlots: ['dinner'] }],
+      recipes: [{ ...pasta, name: 'Pasta (demo)' }, recipe('soup', 'Zuppa')],
+    };
+    demo = setMeal(demo, '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['zoe'] }]);
+    demo = setMeal(demo, '2026-12-14', 'dinner', [{ recipeId: 'soup', participantIds: ['zoe'] }]);
+    demo = toggleChecked(toggleChecked(demo, '2026-12-14', 'salmone|g'), '2026-12-14', 'zuppa|g');
+
+    const merged = mergeAppData(account, demo);
+    expect(merged.participants.map((p) => p.name)).toEqual([...account.participants.map((p) => p.name), 'Zoe']);
+    expect(merged.recipes.find((r) => r.id === 'pasta')?.name).toBe('Pasta e ceci');
+    expect(merged.recipes.map((r) => r.id)).toContain('soup');
+    // Il pranzo dell'account resta; la cena, vuota, arriva dalla demo.
+    expect(merged.meals['2026-12-14']).toEqual({
+      lunch: [{ recipeId: 'salmon', participantIds: ['anna'] }],
+      dinner: [{ recipeId: 'soup', participantIds: ['zoe'] }],
+    });
+    expect(merged.checked['2026-12-14']).toEqual(['salmone|g', 'zuppa|g']);
+  });
+
+  it('in un account vuoto porta tutto', () => {
+    const demo = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'] }]);
+    expect(isEmptyAppData(emptyAppData())).toBe(true);
+    expect(isEmptyAppData(demo)).toBe(false);
+    expect(mergeAppData(emptyAppData(), demo)).toEqual(demo);
   });
 });
