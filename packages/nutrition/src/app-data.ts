@@ -258,8 +258,10 @@ export function mergeAppData(target: AppData, incoming: AppData): AppData {
   for (const [date, day] of Object.entries(incoming.meals)) {
     const merged: DayMeals = { ...meals[date] };
     for (const slot of MEAL_SLOTS) {
-      const portions = day[slot];
-      if (portions && portions.length > 0 && !merged[slot]) merged[slot] = portions.map((p) => ({ recipeId: p.recipeId, participantIds: [...p.participantIds] }));
+      const meal = day[slot];
+      if (!meal || merged[slot]) continue;
+      const copy = normalizeMeal(meal.portions, meal.description ?? '');
+      if (copy) merged[slot] = copy;
     }
     if (Object.keys(merged).length > 0) meals[date] = merged;
   }

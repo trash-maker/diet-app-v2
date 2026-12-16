@@ -270,7 +270,8 @@ describe('unione dei dati (dalla demo all’account)', () => {
       recipes: [{ ...pasta, name: 'Pasta (demo)' }, recipe('soup', 'Zuppa')],
     };
     demo = setMeal(demo, '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['zoe'] }]);
-    demo = setMeal(demo, '2026-12-14', 'dinner', [{ recipeId: 'soup', participantIds: ['zoe'] }]);
+    demo = setMeal(demo, '2026-12-14', 'dinner', [{ recipeId: 'soup', participantIds: ['zoe'], atHome: true }], 'Avanzo');
+    demo = setMeal(demo, '2026-12-15', 'dinner', [], 'Cena fuori');
     demo = toggleChecked(toggleChecked(demo, '2026-12-14', 'salmone|g'), '2026-12-14', 'zuppa|g');
 
     const merged = mergeAppData(account, demo);
@@ -279,9 +280,10 @@ describe('unione dei dati (dalla demo all’account)', () => {
     expect(merged.recipes.map((r) => r.id)).toContain('soup');
     // Il pranzo dell'account resta; la cena, vuota, arriva dalla demo.
     expect(merged.meals['2026-12-14']).toEqual({
-      lunch: [{ recipeId: 'salmon', participantIds: ['anna'] }],
-      dinner: [{ recipeId: 'soup', participantIds: ['zoe'] }],
+      lunch: { portions: [{ recipeId: 'salmon', participantIds: ['anna'] }] },
+      dinner: { portions: [{ recipeId: 'soup', participantIds: ['zoe'], atHome: true }], description: 'Avanzo' },
     });
+    expect(merged.meals['2026-12-15']).toEqual({ dinner: { portions: [], description: 'Cena fuori' } });
     expect(merged.checked['2026-12-14']).toEqual(['salmone|g', 'zuppa|g']);
   });
 
