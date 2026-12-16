@@ -76,6 +76,8 @@
 
 @media (max-width: 640px) {
   .brand { margin-right: auto; }
-  .nav { order: 3; flex-basis: 100%; }
+  .nav { order: 3; flex-basis: 100%; gap: 2px; }
+  /* Le tre voci si dividono la larghezza: così stanno tutte anche a 320px. */
+  .navLink { flex: 1 1 auto; padding: 10px 8px; font-size: 15px; text-align: center; }
   .main { padding-top: 16px; gap: 16px; }
 }
