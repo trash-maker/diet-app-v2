@@ -33,7 +33,10 @@ Richiede Node.js 20.19 o successivo.
 ├── packages/
 │   ├── tsconfig/                # configurazioni TypeScript condivise
 │   └── nutrition/               # logica di dominio in TypeScript puro + test
-└── .github/workflows/ci.yml     # typecheck, test, build e commitlint
+└── .github/workflows/
+    ├── ci.yml                   # typecheck, test, build e commitlint
+    ├── release.yml              # release GitHub al push di un tag vX.Y.Z
+    └── deploy.yml               # pubblicazione su GitHub Pages
 ```
 
 ## Regole
@@ -49,3 +52,30 @@ Richiede Node.js 20.19 o successivo.
 - **Import** fuori cartella con `@/` (→ `src/`); percorsi delle pagine sempre da `routes.ts`.
 - **Commit** in formato Conventional Commits (`feat(web): …`), verificati da commitlint. Scope ammessi in
   `commitlint.config.mjs`.
+
+## Release e pubblicazione
+
+Il sito è su https://trash-maker.github.io/diet-app-v2/ e si aggiorna **solo alle release**, così ciò che
+è online corrisponde sempre a una versione con changelog.
+
+```bash
+npm run release:dry                 # anteprima di versione e changelog
+npm run release                     # bump, CHANGELOG.md, commit chore(release) e tag vX.Y.Z
+git push --follow-tags origin main
+```
+
+Il push del tag avvia **Release GitHub** (`release.yml`): crea la release con le note prese da
+`CHANGELOG.md` e, se è l'ultima versione stabile, avvia **Deploy GitHub Pages** (`deploy.yml`). Le
+pre-release (`v1.2.0-beta.1`) e le release di versioni precedenti non sostituiscono il sito.
+
+Senza push dei tag: Actions → Release GitHub → Run workflow, indicando il tag (viene creato sul commit
+in "target" se manca). Per ripubblicare: Actions → Deploy GitHub Pages → Run workflow (tag vuoto =
+ultima release).
+
+Prima volta: in Settings → Pages scegli come sorgente **GitHub Actions**.
+
+Prova in locale la build con il percorso di Pages:
+
+```bash
+BASE_PATH=/diet-app-v2/ npm run build    # su Windows: set BASE_PATH=/diet-app-v2/ && npm run build
+```
