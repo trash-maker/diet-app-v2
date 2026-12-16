@@ -1,8 +1,10 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { AccountBar } from '@/components/account-bar';
 import { DemoBanner } from '@/components/demo-banner';
+import { DemoImportBanner } from '@/components/demo-import-banner';
 import { describeSync } from '@/lib/sync-status';
 import { routes } from '@/routes';
+import { useDemoImport, type DemoImportOffer } from './useDemoImport';
 import { useSession } from './useSession';
 import { useSyncState } from './useSyncState';
 
@@ -13,6 +15,7 @@ import { useSyncState } from './useSyncState';
 export function SessionGate() {
   const { mode, loading, user, cloud, resetDemo, leave, signOut } = useSession();
   const sync = useSyncState(cloud);
+  const demoImport = useDemoImport();
   if (loading) return null;
   if (!mode) return <Navigate to={routes.home} replace />;
 
@@ -48,7 +51,22 @@ export function SessionGate() {
         passwordTo={routes.password}
         onSignOut={handleSignOut}
       />
+      {demoImport.offer && (
+        <DemoImportBanner summary={describeOffer(demoImport.offer)} onAccept={demoImport.accept} onDismiss={demoImport.dismiss} />
+      )}
       <Outlet />
     </>
   );
+}
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "3 persone, 13 ricette e 7 giorni pianificati". */
+function describeOffer({ participants, recipes, days }: DemoImportOffer): string {
+  const parts = [
+    participants && count(participants, 'persona', 'persone'),
+    recipes && count(recipes, 'ricetta', 'ricette'),
+    days && count(days, 'giorno pianificato', 'giorni pianificati'),
+  ].filter((part): part is string => Boolean(part));
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}` : (parts[0] ?? '');
 }
