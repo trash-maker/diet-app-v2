@@ -1,6 +1,7 @@
 /** Percorsi delle pagine: usali sempre da qui, mai scritti a mano nei componenti. */
 export const routes = {
   home: '/',
+  login: '/accedi',
   planning: '/pianificazione',
   planningDay: '/pianificazione/giorno',
   shopping: '/spesa',

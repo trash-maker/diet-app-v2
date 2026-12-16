@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DataProvider, SessionGate } from '@/data';
 import { HomePage } from '@/pages/home/HomePage';
+import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { ParticipantsPage } from '@/pages/participants/ParticipantsPage';
 import { PlanningPage } from '@/pages/planning/PlanningPage';
@@ -15,7 +16,8 @@ export function App() {
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route path={routes.home} element={<HomePage />} />
-          {/* Le pagine dell'app richiedono una modalità scelta (per ora la demo). */}
+          <Route path={routes.login} element={<LoginPage />} />
+          {/* Le pagine dell'app richiedono una modalità: la demo o l'account. */}
           <Route element={<SessionGate />}>
             <Route path={routes.planning} element={<PlanningPage view="week" />} />
             <Route path={routes.planningDay} element={<PlanningPage view="day" />} />

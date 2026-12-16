@@ -74,6 +74,11 @@
   color: var(--color-muted);
 }
 
+.login {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
 .art {
   flex: 1 1 300px;
 }

@@ -77,6 +77,10 @@ jobs:
         env:
           # Es. "/diet-app-v2": il sito è servito su https://<owner>.github.io/<repo>/
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          # Accesso con account: variabili del repository (Settings → Secrets and variables → Actions → Variables).
+          # Sono valori pubblici, protetti dalle regole RLS del database; se mancano il sito offre solo la demo.
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       - name: Fallback SPA per il routing lato client
         run: cp apps/web/dist/index.html apps/web/dist/404.html
       - uses: actions/upload-pages-artifact@v5

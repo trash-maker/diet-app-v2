@@ -1,19 +1,19 @@
 /**
- * Modalità d'uso scelta nel browser. Per ora c'è solo la demo, con i dati in localStorage;
- * l'account sincronizzato si aggiungerà come seconda modalità.
+ * Modalità d'uso: la demo (dati solo in questo browser) o l'account (dati sincronizzati).
+ * Qui si ricorda solo la scelta della demo; l'account dipende dalla sessione di Supabase.
  */
-export type DataMode = 'demo';
+export type DataMode = 'demo' | 'cloud';
 
 export const MODE_STORAGE_KEY = 'diet-app:mode';
 export const DEMO_DATA_KEY = 'diet-app:demo:data';
 /** Dove stavano i dati prima delle modalità: si spostano nella demo al primo avvio. */
 const LEGACY_DATA_KEY = 'diet-app:data';
 
-let mode: DataMode | null | undefined;
+let mode: 'demo' | null | undefined;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
 
-function readMode(): DataMode | null {
+function readMode(): 'demo' | null {
   try {
     migrateLegacyData();
     return localStorage.getItem(MODE_STORAGE_KEY) === 'demo' ? 'demo' : null;
@@ -33,12 +33,12 @@ function migrateLegacyData() {
   localStorage.removeItem(LEGACY_DATA_KEY);
 }
 
-export function getMode(): DataMode | null {
+export function getMode(): 'demo' | null {
   if (mode === undefined) mode = readMode();
   return mode;
 }
 
-export function setMode(next: DataMode | null): void {
+export function setMode(next: 'demo' | null): void {
   mode = next;
   try {
     if (next) localStorage.setItem(MODE_STORAGE_KEY, next);

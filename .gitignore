@@ -4,3 +4,7 @@ dist
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# variabili locali (es. Supabase)
+.env.local
+.env.*.local

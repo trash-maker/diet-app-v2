@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { Tone } from '../../lib/week-illustration';
 import { WeekIllustration } from '../week-illustration';
 import styles from './Hero.module.css';
@@ -8,13 +9,15 @@ export interface HeroProps {
   onStart: () => void;
   /** Riga sotto i pulsanti, es. dove restano i dati. */
   note?: string;
+  /** Se presente, aggiunge "Hai già un account? Accedi". */
+  loginTo?: string;
   /** Ancora della sezione "Come funziona". */
   howItWorksHref: string;
   illustrationTones: readonly Tone[];
 }
 
 /** Apertura della landing: titolo, presentazione e inviti all'azione. */
-export function Hero({ startLabel, onStart, note, howItWorksHref, illustrationTones }: HeroProps) {
+export function Hero({ startLabel, onStart, note, loginTo, howItWorksHref, illustrationTones }: HeroProps) {
   return (
     <section className={styles.hero}>
       <div className={styles.inner}>
@@ -34,6 +37,14 @@ export function Hero({ startLabel, onStart, note, howItWorksHref, illustrationTo
             </a>
           </div>
           {note && <p className={styles.note}>{note}</p>}
+          {loginTo && (
+            <p className={styles.note}>
+              Hai già un account?{' '}
+              <Link to={loginTo} className={styles.login}>
+                Accedi
+              </Link>
+            </p>
+          )}
         </div>
         <div className={styles.art}>
           <WeekIllustration tones={illustrationTones} />

@@ -24,23 +24,26 @@ const DEMO_NOTE = 'Senza registrazione: i dati restano su questo dispositivo.';
 /** Landing page: presenta la webapp e porta nella demo. */
 export function HomePage() {
   const { theme, setTheme } = useTheme();
-  const { mode, startDemo } = useSession();
+  const { mode, cloudEnabled, startDemo } = useSession();
   const navigate = useNavigate();
 
-  const startLabel = mode === 'demo' ? 'Continua la demo' : 'Prova la demo';
+  const startLabel = mode === 'cloud' ? "Apri l'app" : mode === 'demo' ? 'Continua la demo' : 'Prova la demo';
   const handleStart = () => {
-    startDemo();
+    if (mode !== 'cloud') startDemo();
     navigate(routes.planning);
   };
+  // "Accedi" solo se questa versione ha gli account e non si è già dentro.
+  const loginTo = cloudEnabled && mode !== 'cloud' ? routes.login : undefined;
 
   return (
     <>
-      <SiteHeader links={NAV_LINKS} appLabel={startLabel} onApp={handleStart} theme={theme} onThemeChange={setTheme} />
+      <SiteHeader links={NAV_LINKS} appLabel={startLabel} onApp={handleStart} loginTo={loginTo} theme={theme} onThemeChange={setTheme} />
       <main>
         <Hero
           startLabel={startLabel}
           onStart={handleStart}
-          note={DEMO_NOTE}
+          note={mode === 'cloud' ? undefined : DEMO_NOTE}
+          loginTo={loginTo}
           howItWorksHref={`#${SECTION_IDS.howItWorks}`}
           illustrationTones={ILLUSTRATION_TONES}
         />
