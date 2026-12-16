@@ -15,9 +15,15 @@ export interface SyncSnapshot {
 export const emptySnapshot = (): SyncSnapshot => ({
   rows: emptyRowSet(),
   outbox: {},
-  cursors: { participants: 0, recipes: 0, meals: 0, shopping_checks: 0 },
+  cursors: { participants: 0, recipes: 0, meals: 0, shopping_checks: 0, shopping_extras: 0 },
   nextSeq: 1,
 });
+
+/** Uno stato salvato prima che esistesse una tabella non ne ha righe né cursore: partono vuoti. */
+function withAllTables(snapshot: SyncSnapshot): SyncSnapshot {
+  const empty = emptySnapshot();
+  return { ...snapshot, rows: { ...empty.rows, ...snapshot.rows }, cursors: { ...empty.cursors, ...snapshot.cursors } };
+}
 
 export interface SyncStatus {
   syncing: boolean;
@@ -61,7 +67,7 @@ export class SyncEngine {
     this.save = options.save;
     this.pageSize = options.pageSize ?? 500;
     this.now = options.now ?? Date.now;
-    this.state = options.initial ?? emptySnapshot();
+    this.state = withAllTables(options.initial ?? emptySnapshot());
     this.data = fromRows(this.state.rows);
   }
 

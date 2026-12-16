@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addParticipant, emptyAppData, removeRecipe, saveRecipe, setMeal, toggleChecked, type AppData, type Recipe } from '@diet-app/nutrition';
+import { addExtra, addParticipant, emptyAppData, removeExtra, removeRecipe, saveRecipe, setMeal, toggleChecked, type AppData, type Recipe } from '@diet-app/nutrition';
 import { SyncEngine, diffRows, emptySnapshot, enqueue, acknowledge, fromRows, stableStringify, toRows, type SyncSnapshot } from './index';
 import { MemoryRemote } from './test-remote';
 
@@ -19,6 +19,7 @@ function sample(): AppData {
   data = addParticipant(data, { id: 'marco', name: 'Marco', tone: 'blue', usualSlots: ['lunch', 'dinner'] }, { kind: 'all' });
   data = saveRecipe(saveRecipe(data, pasta), salmone);
   data = setMeal(data, '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna', 'marco'] }]);
+  data = addExtra(data, '2026-12-14', { id: 'caffe', name: 'Caffè', quantity: 250, unit: 'g', aisle: 'pantry' });
   return toggleChecked(data, '2026-12-14', 'pasta|g');
 }
 
@@ -181,5 +182,38 @@ describe('motore di sincronizzazione', () => {
     await a.sync();
     await b.sync();
     expect(b.getData().meals['2026-12-14']?.lunch).toEqual({ portions: [{ recipeId: 'pasta', participantIds: ['anna'], atHome: true }] });
+  });
+
+  it('i prodotti aggiunti a mano viaggiano in ordine, eliminazioni comprese', async () => {
+    const remote = new MemoryRemote();
+    const a = device(remote).engine;
+    a.update(sample);
+    a.update((d) => toggleChecked(addExtra(d, '2026-12-14', { id: 'sale', name: 'Sale', quantity: null, unit: 'qb', aisle: 'pantry' }, { index: 0 }), '2026-12-14', 'extra:caffe'));
+    await a.sync();
+    expect(Object.fromEntries([...remote.tables.shopping_extras.values()].map((r) => [r.row.id, r.row.position]))).toEqual({ caffe: 1, sale: 0 });
+    const b = device(remote).engine;
+    await b.sync();
+    expect(b.getData().extras).toEqual(a.getData().extras);
+    expect(b.getData().extras['2026-12-14']?.map((e) => e.id)).toEqual(['sale', 'caffe']);
+    expect(b.getData().checked['2026-12-14']).toContain('extra:caffe');
+    a.update((d) => removeExtra(d, '2026-12-14', 'caffe'));
+    await a.sync();
+    await b.sync();
+    expect(b.getData().extras['2026-12-14']?.map((e) => e.id)).toEqual(['sale']);
+    expect(b.getData().checked['2026-12-14']).not.toContain('extra:caffe');
+  });
+
+  it('uno stato salvato prima dei prodotti aggiunti a mano riparte e li scarica', async () => {
+    const remote = new MemoryRemote();
+    const a = device(remote).engine;
+    a.update(sample);
+    await a.sync();
+    const { shopping_extras: _rows, ...rows } = a.getSnapshot().rows;
+    const { shopping_extras: _cursor, ...cursors } = a.getSnapshot().cursors;
+    const old = { ...a.getSnapshot(), rows, cursors } as unknown as SyncSnapshot;
+    const b = device(remote, old).engine;
+    expect(b.getData().extras).toEqual({});
+    await b.sync();
+    expect(b.getData()).toEqual(a.getData());
   });
 });

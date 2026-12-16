@@ -12,6 +12,7 @@ export class MemoryRemote implements Remote {
     recipes: new Map(),
     meals: new Map(),
     shopping_checks: new Map(),
+    shopping_extras: new Map(),
   };
   offline = false;
   /** Se impostata, `push` aspetta questa promessa prima di scrivere. */

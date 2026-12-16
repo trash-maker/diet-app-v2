@@ -72,7 +72,8 @@ Le pagine leggono i dati con `useAppData`, che li prende dalla `DataSource` dell
 ### Sincronizzazione con Supabase
 
 Ogni modifica si applica subito in locale; `@diet-app/sync` confronta i dati prima e dopo e mette in
-coda solo le righe cambiate (una riga per partecipante, ricetta, pasto di un giorno, prodotto spuntato).
+coda solo le righe cambiate (una riga per partecipante, ricetta, pasto di un giorno, prodotto spuntato,
+prodotto aggiunto a mano alla spesa).
 La coda parte poco dopo ogni modifica, all'avvio, al ritorno online, quando l'app torna in primo piano
 e ogni minuto; se una richiesta fallisce (timeout di 10 secondi) riprova con attese crescenti.
 Poi si scaricano solo le righe con revisione (`rev`) più alta dell'ultima vista; all'avvio si riscarica
