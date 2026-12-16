@@ -59,8 +59,11 @@ export function createCloudDataSource(user: AccountUser): CloudDataSource {
   const stored = readStored(key);
   let householdId = stored.householdId;
   let snapshot = stored.snapshot;
+  // Dopo l'uscita una sincronizzazione ancora in corso non deve riscrivere la copia locale cancellata.
+  let disposed = false;
 
   const write = () => {
+    if (disposed) return true;
     try {
       localStorage.setItem(key, JSON.stringify({ householdId, snapshot } satisfies Stored));
       return true;
@@ -115,7 +118,6 @@ export function createCloudDataSource(user: AccountUser): CloudDataSource {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let failures = 0;
   let needsFull = true;
-  let disposed = false;
 
   const run = async () => {
     clearTimeout(timer);
