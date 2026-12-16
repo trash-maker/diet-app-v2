@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { AppSupabase } from './client';
 import { KEY_COLUMNS, type PushRow, type Remote, type RemoteRow, type Row, type Table } from '@diet-app/sync';
 
 /** Oltre questo tempo una richiesta si considera fallita: con rete scarsa si riprova più tardi. */
@@ -9,7 +9,7 @@ const SERVICE_COLUMNS = new Set(['household_id', 'rev', 'deleted', 'updated_at']
 const withTimeout = () => AbortSignal.timeout(TIMEOUT_MS);
 
 /** Il database del motore di sincronizzazione, sulle tabelle Supabase della famiglia. */
-export function createSupabaseRemote(supabase: SupabaseClient, householdId: string): Remote {
+export function createSupabaseRemote(supabase: AppSupabase, householdId: string): Remote {
   return {
     async push(table: Table, rows: readonly PushRow[]) {
       const payload = rows.map(({ row, deleted }) => ({ ...row, household_id: householdId, deleted }));
@@ -40,7 +40,7 @@ export function createSupabaseRemote(supabase: SupabaseClient, householdId: stri
 }
 
 /** La famiglia dell'utente: la crea al primo accesso. */
-export async function ensureHousehold(supabase: SupabaseClient): Promise<string> {
+export async function ensureHousehold(supabase: AppSupabase): Promise<string> {
   const { data, error } = await supabase.rpc('ensure_household').abortSignal(withTimeout());
   if (error) throw new Error(error.message);
   if (typeof data !== 'string') throw new Error('Famiglia non trovata');

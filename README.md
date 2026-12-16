@@ -39,7 +39,7 @@ Richiede Node.js 20.19 o successivo.
 │                                # pasti per persona, lista della spesa, lettura dei dati salvati
 │   └── sync/                    # motore di sincronizzazione in TypeScript puro + test: righe,
 │                                # coda delle modifiche, invio e scaricamento incrementale
-├── supabase/migrations/         # schema SQL: tabelle, revisioni, regole RLS, prima famiglia
+├── supabase/migrations/         # schema SQL diet_app: tabelle, revisioni, regole RLS, prima famiglia
 └── .github/workflows/
     ├── ci.yml                   # typecheck, test, build e commitlint
     ├── release.yml              # release GitHub al push di un tag vX.Y.Z
@@ -84,12 +84,15 @@ Uscendo dall'account si cancella la copia locale (con un avviso se ci sono modif
 
 1. Crea un progetto su [supabase.com](https://supabase.com) ed esegui
    `supabase/migrations/20261217000000_init.sql` (SQL Editor, oppure `supabase db push` con la CLI).
-2. In **Authentication → URL Configuration** aggiungi agli indirizzi di ritorno
+   Tutto finisce nello schema dedicato `diet_app`, separato da `public` e da altre app sullo stesso progetto.
+2. In **Project Settings → Data API → Exposed schemas** aggiungi `diet_app`: senza, le API rispondono
+   che lo schema non esiste.
+3. In **Authentication → URL Configuration** aggiungi agli indirizzi di ritorno
    `https://<owner>.github.io/<repo>/accedi` e, per lo sviluppo, `http://localhost:5173/accedi`.
-3. Per il sito: in GitHub, **Settings → Secrets and variables → Actions → Variables**, crea
+4. Per il sito: in GitHub, **Settings → Secrets and variables → Actions → Variables**, crea
    `SUPABASE_URL` e `SUPABASE_ANON_KEY` (chiave *anon/publishable*: è pubblica, i dati sono protetti
    dalle regole RLS). Il deploy le passa al build.
-4. In locale: copia `apps/web/.env.example` in `apps/web/.env.local` e compila le due variabili.
+5. In locale: copia `apps/web/.env.example` in `apps/web/.env.local` e compila le due variabili.
 
 Il modello è in `packages/nutrition/src/planner.ts`:
 
