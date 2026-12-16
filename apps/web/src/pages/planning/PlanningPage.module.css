@@ -1,17 +1,10 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 32px 24px;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
 }
 
 .lead {

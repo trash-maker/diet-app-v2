@@ -8,11 +8,20 @@
   --slate-600: light-dark(#475569, #a8b4c6);
   --slate-900: light-dark(#0f172a, #f1f5f9);
   --red-700: light-dark(#b91c1c, #fca5a5);
+  --green-50: light-dark(#f0fdf4, #0c1f17);
+  --green-100: light-dark(#dcfce7, #123425);
+  --green-200: light-dark(#bbf7d0, #165034);
+  --green-300: light-dark(#86efac, #15803d);
+  --green-400: light-dark(#4ade80, #16a34a);
+  --green-600: light-dark(#16a34a, #4ade80);
   --green-700: light-dark(#15803d, #4ade80);
+  --green-900: light-dark(#14532d, #14532d);
 
   /* Token semantici: i componenti usano prima questi. */
-  --color-primary: light-dark(#16a34a, #22c55e);
-  --color-on-primary: #ffffff; /* testo sopra il colore primario, uguale nei due temi */
+  --color-primary: light-dark(#15803d, #4ade80);
+  --color-on-primary: light-dark(#ffffff, #052e16); /* testo sopra il colore primario */
+  --color-primary-soft: var(--green-50); /* sfondi tenui: apertura, icone */
+  --color-primary-border: var(--green-200);
   --color-text: var(--slate-900);
   --color-muted: var(--slate-600);
   --color-bg: light-dark(#ffffff, #0f172a);
@@ -21,10 +30,16 @@
   --color-border: var(--slate-200);
   --color-success: var(--green-700);
   --color-error: var(--red-700);
+  --color-banner: var(--green-900); /* riquadro di invito: scuro in entrambi i temi */
+  --color-on-banner: #ffffff;
+  --color-on-banner-muted: #dcfce7;
   --radius: 12px;
   --max-width: 1120px;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk Variable', var(--font-body);
+
+  font-family: var(--font-body);
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-bg);
@@ -36,6 +51,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
 h1, h2, h3, p { margin: 0; }
+a { color: var(--color-primary); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

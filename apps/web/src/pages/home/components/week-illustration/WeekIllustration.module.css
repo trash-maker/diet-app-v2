@@ -1,0 +1,25 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid var(--green-100);
+  border-radius: 20px;
+  background: var(--color-elevated);
+  box-shadow: 0 12px 32px rgb(21 128 61 / 10%);
+}
+
+.cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--green-100);
+  border-radius: 8px;
+}
+
+.tone0 { background: var(--green-50); }
+.tone1 { background: var(--green-100); }
+.tone2 { background: var(--green-200); }
+.tone3 { background: var(--green-400); }
+.tone4 { background: var(--green-600); }
