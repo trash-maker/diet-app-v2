@@ -1,0 +1,97 @@
+import { MEAL_SLOTS, emptyAppData, parseAppData, type AppData } from '@diet-app/nutrition';
+
+/**
+ * Le tabelle del database e il modo di passare da `AppData` alle loro righe e ritorno.
+ * Ogni riga è piccola, così due dispositivi che cambiano cose diverse non si pestano i piedi.
+ */
+export const TABLES = ['participants', 'recipes', 'meals', 'shopping_checks'] as const;
+export type Table = (typeof TABLES)[number];
+
+/** I campi di una riga come li vede il database, senza `household_id`, `rev`, `deleted`, `updated_at`. */
+export type Row = Readonly<Record<string, unknown>>;
+
+/** Tutte le righe, per tabella e chiave della riga. */
+export type RowSet = Readonly<Record<Table, Readonly<Record<string, Row>>>>;
+
+/** Colonne che identificano una riga dentro la famiglia (oltre a `household_id`). */
+export const KEY_COLUMNS: Readonly<Record<Table, readonly string[]>> = {
+  participants: ['id'],
+  recipes: ['id'],
+  meals: ['date', 'slot'],
+  shopping_checks: ['week_start', 'item_key'],
+};
+
+export function rowKey(table: Table, row: Row): string {
+  return KEY_COLUMNS[table].map((column) => String(row[column])).join('|');
+}
+
+export const emptyRowSet = (): RowSet => ({ participants: {}, recipes: {}, meals: {}, shopping_checks: {} });
+
+/** Righe che rappresentano i dati. L'ordine dei partecipanti diventa `position`. */
+export function toRows(data: AppData): RowSet {
+  const participants: Record<string, Row> = {};
+  data.participants.forEach((p, position) => {
+    participants[p.id] = { id: p.id, name: p.name, tone: p.tone, usual_slots: p.usualSlots, position };
+  });
+
+  const recipes: Record<string, Row> = {};
+  for (const r of data.recipes) {
+    recipes[r.id] = { id: r.id, name: r.name, slots: r.slots, ingredients: r.ingredients, notes: r.notes, excluded_days: r.excludedDays };
+  }
+
+  const meals: Record<string, Row> = {};
+  for (const [date, day] of Object.entries(data.meals)) {
+    for (const slot of MEAL_SLOTS) {
+      const portions = day[slot];
+      if (portions && portions.length > 0) meals[`${date}|${slot}`] = { date, slot, portions };
+    }
+  }
+
+  const checks: Record<string, Row> = {};
+  for (const [week, keys] of Object.entries(data.checked)) {
+    for (const key of keys) checks[`${week}|${key}`] = { week_start: week, item_key: key };
+  }
+
+  return { participants, recipes, meals, shopping_checks: checks };
+}
+
+/**
+ * Dati dell'app dalle righe. Passa da `parseAppData`, quindi una riga malformata
+ * arrivata dal database viene scartata invece di rompere l'app.
+ */
+export function fromRows(rows: RowSet): AppData {
+  const participants = Object.values(rows.participants)
+    .map((r) => ({ row: r, position: typeof r.position === 'number' ? r.position : 0 }))
+    .sort((a, b) => a.position - b.position || String(a.row.id).localeCompare(String(b.row.id)))
+    .map(({ row }) => ({ id: row.id, name: row.name, tone: row.tone, usualSlots: row.usual_slots }));
+
+  const recipes = Object.values(rows.recipes)
+    .map((row) => ({ id: row.id, name: row.name, slots: row.slots, ingredients: row.ingredients, notes: row.notes, excludedDays: row.excluded_days }))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'it'));
+
+  const meals: Record<string, Record<string, unknown>> = {};
+  for (const row of Object.values(rows.meals)) {
+    const date = String(row.date);
+    (meals[date] ??= {})[String(row.slot)] = row.portions;
+  }
+
+  const checked: Record<string, string[]> = {};
+  for (const row of Object.values(rows.shopping_checks)) (checked[String(row.week_start)] ??= []).push(String(row.item_key));
+  for (const keys of Object.values(checked)) keys.sort();
+
+  return parseAppData({ version: 1, participants, recipes, meals, checked }) ?? emptyAppData();
+}
+
+/** JSON con le chiavi ordinate: due righe uguali danno la stessa stringa anche se Postgres riordina i jsonb. */
+export function stableStringify(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+export const sameRow = (a: Row | undefined, b: Row | undefined) => stableStringify(a) === stableStringify(b);
