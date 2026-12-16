@@ -239,3 +239,43 @@ export function lastServedBefore(meals: Readonly<Record<IsoDate, DayMeals>>, rec
   }
   return last;
 }
+
+/** Vero se non c'è niente: né persone, né ricette, né pasti. */
+export function isEmptyAppData(data: AppData): boolean {
+  return data.participants.length === 0 && data.recipes.length === 0 && Object.keys(data.meals).length === 0;
+}
+
+/**
+ * Aggiunge a `target` ciò che in `incoming` manca: persone e ricette con un id nuovo,
+ * pasti di giorni e momenti ancora vuoti, prodotti spuntati. Non sovrascrive nulla:
+ * a parità di id o di pasto vince `target`. Serve per portare i dati della demo in un account.
+ */
+export function mergeAppData(target: AppData, incoming: AppData): AppData {
+  const participantIds = new Set(target.participants.map((p) => p.id));
+  const recipeIds = new Set(target.recipes.map((r) => r.id));
+
+  const meals: Record<IsoDate, DayMeals> = { ...target.meals };
+  for (const [date, day] of Object.entries(incoming.meals)) {
+    const merged: DayMeals = { ...meals[date] };
+    for (const slot of MEAL_SLOTS) {
+      const portions = day[slot];
+      if (portions && portions.length > 0 && !merged[slot]) merged[slot] = portions.map((p) => ({ recipeId: p.recipeId, participantIds: [...p.participantIds] }));
+    }
+    if (Object.keys(merged).length > 0) meals[date] = merged;
+  }
+
+  const checked: Record<IsoDate, string[]> = { ...target.checked };
+  for (const [week, keys] of Object.entries(incoming.checked)) {
+    const current = checked[week] ?? [];
+    const added = keys.filter((key) => !current.includes(key));
+    if (added.length > 0) checked[week] = [...current, ...added];
+  }
+
+  return {
+    ...target,
+    participants: [...target.participants, ...incoming.participants.filter((p) => !participantIds.has(p.id))],
+    recipes: [...target.recipes, ...incoming.recipes.filter((r) => !recipeIds.has(r.id))],
+    meals,
+    checked,
+  };
+}
