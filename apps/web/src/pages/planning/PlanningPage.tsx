@@ -21,7 +21,7 @@ import { RecipePicker } from './components/recipe-picker';
 import { WeekAgenda } from './components/week-agenda';
 import { WeekGrid } from './components/week-grid';
 import { useMealEditor } from './hooks/useMealEditor';
-import { daySegments, makeLookup, portionViews } from './lib/view-model';
+import { daySegments, makeLookup, mealView } from './lib/view-model';
 import styles from './PlanningPage.module.css';
 
 export interface PlanningPageProps {
@@ -96,7 +96,7 @@ export function PlanningPage({ view }: PlanningPageProps) {
             date,
             title: `${formatWeekday(date)} ${dayOfMonth(date)}`,
             isToday: date === week.today,
-            meals: SLOTS.map(({ slot, label }) => ({ slot, label, portions: portionViews(data.meals[date], slot, lookup, filter) })),
+            meals: SLOTS.map(({ slot, label }) => ({ slot, label, view: mealView(data.meals[date], slot, lookup, filter) })),
           }))}
           onOpen={open}
         />
@@ -109,7 +109,7 @@ export function PlanningPage({ view }: PlanningPageProps) {
         <PersonFilter participants={data.participants} value={filter} onChange={setPersonId} />
         <DayCards
           title={`${formatWeekday(week.day)} ${dayOfMonth(week.day)}`}
-          meals={SLOTS.map(({ slot, label }) => ({ slot, label, portions: portionViews(data.meals[week.day], slot, lookup, filter) }))}
+          meals={SLOTS.map(({ slot, label }) => ({ slot, label, view: mealView(data.meals[week.day], slot, lookup, filter) }))}
           onOpen={(slot) => open(week.day, slot)}
         />
       </>
@@ -126,7 +126,7 @@ export function PlanningPage({ view }: PlanningPageProps) {
         <WeekGrid
           days={dates.map((date, index) => ({ date, label: `${WEEKDAY_SHORT[index]} ${dayOfMonth(date)}`, longLabel: formatDayLong(date), isToday: date === week.today }))}
           slots={SLOTS}
-          cells={Object.fromEntries(dates.map((date) => [date, Object.fromEntries(MEAL_SLOTS.map((slot) => [slot, portionViews(data.meals[date], slot, lookup, filter)]))]))}
+          cells={Object.fromEntries(dates.map((date) => [date, Object.fromEntries(MEAL_SLOTS.map((slot) => [slot, mealView(data.meals[date], slot, lookup, filter)]))]))}
           onOpen={open}
         />
         <p className={styles.note}>Tocca una casella per comporre il pasto: un piatto per tutti o uno per persona.</p>
@@ -139,7 +139,12 @@ export function PlanningPage({ view }: PlanningPageProps) {
         <h2 className={styles.dayTitle}>{formatDayLong(week.day)}</h2>
         <DayByPerson
           participants={data.participants}
-          rows={SLOTS.map(({ slot, label }) => ({ slot, label, segments: daySegments(data.meals[week.day]?.[slot], lookup) }))}
+          rows={SLOTS.map(({ slot, label }) => ({
+            slot,
+            label,
+            segments: daySegments(data.meals[week.day]?.[slot]?.portions, lookup),
+            description: data.meals[week.day]?.[slot]?.description,
+          }))}
           onOpen={(slot) => open(week.day, slot)}
         />
         <p className={styles.note}>Quando più persone mangiano lo stesso piatto la casella si allarga su di loro. Tocca un pasto per dividerlo o cambiarlo.</p>

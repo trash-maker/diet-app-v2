@@ -1,12 +1,12 @@
 import type { IsoDate, MealSlot } from '@diet-app/nutrition';
-import type { PortionView } from '../../lib/view-model';
+import { describeMeal, hasContent, type MealView } from '../../lib/view-model';
 import { PortionList } from '../portion-list';
 import styles from './WeekAgenda.module.css';
 
 export interface WeekAgendaMeal {
   slot: MealSlot;
   label: string;
-  portions: PortionView[];
+  view: MealView;
 }
 
 export interface WeekAgendaDay {
@@ -37,12 +37,16 @@ export function WeekAgenda({ days, onOpen }: WeekAgendaProps) {
               <li key={meal.slot}>
                 <button
                   type="button"
-                  className={`${styles.meal} ${meal.portions.length > 1 ? styles.split : ''}`}
-                  aria-label={`${day.title}, ${meal.label}: ${meal.portions.length ? meal.portions.map((p) => p.recipeName).join(', ') : 'aggiungi'}`}
+                  className={`${styles.meal} ${meal.view.portions.length > 1 ? styles.split : ''}`}
+                  aria-label={`${day.title}, ${meal.label}: ${hasContent(meal.view) ? describeMeal(meal.view) : 'aggiungi'}`}
                   onClick={() => onOpen(day.date, meal.slot)}
                 >
                   <span className={styles.slot}>{meal.label}</span>
-                  {meal.portions.length > 0 ? <PortionList portions={meal.portions} size="row" /> : <span className={styles.add}>+ Aggiungi</span>}
+                  {hasContent(meal.view) ? (
+                    <PortionList portions={meal.view.portions} description={meal.view.description} size="row" />
+                  ) : (
+                    <span className={styles.add}>+ Aggiungi</span>
+                  )}
                 </button>
               </li>
             ))}

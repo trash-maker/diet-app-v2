@@ -1,5 +1,5 @@
 import type { IsoDate, MealSlot } from '@diet-app/nutrition';
-import type { PortionView } from '../../lib/view-model';
+import { describeMeal, hasContent, type MealView } from '../../lib/view-model';
 import { PortionList } from '../portion-list';
 import styles from './WeekGrid.module.css';
 
@@ -15,8 +15,8 @@ export interface WeekGridDay {
 export interface WeekGridProps {
   days: readonly WeekGridDay[];
   slots: readonly { slot: MealSlot; label: string }[];
-  /** Piatti per giorno e pasto. */
-  cells: Readonly<Record<IsoDate, Partial<Record<MealSlot, PortionView[]>>>>;
+  /** Pasti per giorno e momento della giornata. */
+  cells: Readonly<Record<IsoDate, Partial<Record<MealSlot, MealView>>>>;
   onOpen: (date: IsoDate, slot: MealSlot) => void;
 }
 
@@ -44,18 +44,17 @@ export function WeekGrid({ days, slots, cells, onOpen }: WeekGridProps) {
                 {label}
               </th>
               {days.map((day) => {
-                const portions = cells[day.date]?.[slot] ?? [];
-                const empty = portions.length === 0;
-                const names = portions.map((p) => p.recipeName).join(', ');
+                const meal = cells[day.date]?.[slot] ?? { portions: [] };
+                const empty = !hasContent(meal);
                 return (
                   <td key={day.date} className={`${styles.cell} ${day.isToday ? styles.todayCell : ''}`}>
                     <button
                       type="button"
-                      className={`${styles.meal} ${empty ? styles.empty : ''} ${portions.length > 1 ? styles.split : ''}`}
-                      aria-label={`${day.longLabel}, ${label}: ${empty ? 'aggiungi' : names}`}
+                      className={`${styles.meal} ${empty ? styles.empty : ''} ${meal.portions.length > 1 ? styles.split : ''}`}
+                      aria-label={`${day.longLabel}, ${label}: ${empty ? 'aggiungi' : describeMeal(meal)}`}
                       onClick={() => onOpen(day.date, slot)}
                     >
-                      {empty ? <span aria-hidden="true">+ Aggiungi</span> : <PortionList portions={portions} />}
+                      {empty ? <span aria-hidden="true">+ Aggiungi</span> : <PortionList portions={meal.portions} description={meal.description} />}
                     </button>
                   </td>
                 );

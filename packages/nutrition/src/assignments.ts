@@ -14,18 +14,26 @@ export function portionsToAssignments(portions: readonly Portion[], participantI
   return assignments;
 }
 
+/** Per ogni persona, se il suo piatto è già in casa. */
+export function portionsAtHome(portions: readonly Portion[], participantIds: readonly string[]): Record<string, boolean> {
+  const atHome: Record<string, boolean> = {};
+  for (const id of participantIds) atHome[id] = portions.some((p) => p.atHome === true && p.participantIds.includes(id));
+  return atHome;
+}
+
 /**
- * Raggruppa per ricetta chi mangia lo stesso piatto: ne esce un piatto per ricetta,
- * con le persone nell'ordine dato.
+ * Raggruppa chi mangia lo stesso piatto: ne esce un piatto per ricetta (due se per qualcuno
+ * è già in casa e per altri no), con le persone nell'ordine dato.
  */
-export function assignmentsToPortions(assignments: Assignments, participantOrder: readonly string[]): Portion[] {
+export function assignmentsToPortions(assignments: Assignments, participantOrder: readonly string[], atHome: Readonly<Record<string, boolean>> = {}): Portion[] {
   const portions: Portion[] = [];
   for (const id of participantOrder) {
     const recipeId = assignments[id];
     if (!recipeId) continue;
-    const portion = portions.find((p) => p.recipeId === recipeId);
+    const home = atHome[id] === true;
+    const portion = portions.find((p) => p.recipeId === recipeId && (p.atHome === true) === home);
     if (portion) portion.participantIds.push(id);
-    else portions.push({ recipeId, participantIds: [id] });
+    else portions.push(home ? { recipeId, participantIds: [id], atHome: true } : { recipeId, participantIds: [id] });
   }
   return portions;
 }
