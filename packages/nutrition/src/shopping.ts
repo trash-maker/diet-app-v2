@@ -24,6 +24,7 @@ export const shoppingKey = (name: string, unit: Unit) => `${name.trim().toLocale
 /**
  * Lista della spesa dei giorni indicati: somma gli ingredienti di ogni piatto
  * moltiplicati per il numero di persone che lo mangiano, raggruppati per reparto.
+ * I pezzi si comprano interi: il totale della settimana è arrotondato per eccesso.
  */
 export function buildShoppingList(meals: Readonly<Record<IsoDate, DayMeals>>, dates: readonly IsoDate[], recipes: readonly Recipe[]): ShoppingGroup[] {
   const recipeById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
@@ -53,10 +54,17 @@ export function buildShoppingList(meals: Readonly<Record<IsoDate, DayMeals>>, da
     }
   }
 
+  for (const item of items.values()) {
+    if (item.unit === 'pz' && item.quantity !== null) item.quantity = roundUpPieces(item.quantity);
+  }
+
   const sorted = [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'it'));
   for (const item of sorted) item.recipes.sort((a, b) => a.localeCompare(b, 'it'));
   return AISLES.map((aisle) => ({ aisle, items: sorted.filter((item) => item.aisle === aisle) })).filter((group) => group.items.length > 0);
 }
+
+/** Per eccesso, ignorando gli errori di arrotondamento delle somme (0,1 + 0,2 non deve dare 1). */
+const roundUpPieces = (quantity: number) => Math.ceil(Math.round(quantity * 1e6) / 1e6);
 
 const number = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
 

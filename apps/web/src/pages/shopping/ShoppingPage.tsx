@@ -86,7 +86,7 @@ export function ShoppingPage() {
               })}
             </div>
           )}
-          <p className={styles.note}>Le quantità sommano gli ingredienti di ogni piatto pianificato, moltiplicati per il numero di persone che lo mangiano.</p>
+          <p className={styles.note}>Le quantità sommano gli ingredienti di ogni piatto pianificato, moltiplicati per il numero di persone che lo mangiano. I pezzi sono arrotondati per eccesso.</p>
         </>
       )}
     </AppShell>
