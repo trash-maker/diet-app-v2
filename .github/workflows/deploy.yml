@@ -1,8 +1,10 @@
 name: Deploy GitHub Pages
 
-# Pubblica il sito solo per le release:
+# Pubblica il sito, di norma alle release:
 # - Automatico: lo avvia il workflow "Release GitHub" dopo aver creato la release dell'ultima versione.
 # - Manuale: da Actions → Deploy GitHub Pages → Run workflow; senza tag ripubblica l'ultima release.
+#   Con "branch" (es. main) pubblica lo stato attuale di quel branch senza creare una release:
+#   utile per un'anteprima; la prossima release lo sostituisce.
 
 on:
   workflow_call:
@@ -15,6 +17,10 @@ on:
     inputs:
       tag:
         description: Tag da pubblicare (vuoto = ultima release)
+        required: false
+        default: ''
+      branch:
+        description: Branch da pubblicare al posto di una release (es. main); ha la precedenza sul tag
         required: false
         default: ''
 
@@ -30,10 +36,20 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
+      BRANCH: ${{ inputs.branch }}
     steps:
-      - name: Sceglie la release
+      - name: Sceglie la release o il branch
         id: release
         run: |
+          if [ -n "$BRANCH" ]; then
+            if ! gh api "repos/$GH_REPO/git/ref/heads/$BRANCH" > /dev/null 2>&1; then
+              echo "::error::Il branch $BRANCH non esiste."
+              exit 1
+            fi
+            echo "Pubblico il branch $BRANCH"
+            echo "ref=refs/heads/$BRANCH" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ -z "$TAG" ]; then
             TAG="$(gh release view --json tagName --jq .tagName)" || {
               echo "::error::Nessuna release pubblicata: crea prima una release."
@@ -45,10 +61,10 @@ jobs:
             exit 1
           fi
           echo "Pubblico $TAG"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ steps.release.outputs.tag }}
+          ref: ${{ steps.release.outputs.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
