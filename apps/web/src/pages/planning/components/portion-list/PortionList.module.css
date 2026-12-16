@@ -41,3 +41,17 @@
   font-size: 17px;
   font-weight: 600;
 }
+
+.row { gap: 4px; }
+
+.row .item {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.row .name {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}

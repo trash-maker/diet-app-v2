@@ -4,7 +4,8 @@ import styles from './PortionList.module.css';
 
 export interface PortionListProps {
   portions: readonly PortionView[];
-  size?: 'compact' | 'large';
+  /** compact: casella della tabella; row: riga dell'agenda; large: scheda del giorno. */
+  size?: 'compact' | 'row' | 'large';
 }
 
 /** Piatti di un pasto: nome della ricetta e iniziali di chi lo mangia. */

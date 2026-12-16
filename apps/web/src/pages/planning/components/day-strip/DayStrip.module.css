@@ -1,6 +1,6 @@
 .strip {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 72px));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -40,5 +40,5 @@
 .planned { background: currentColor; opacity: 0.5; }
 
 @media (max-width: 640px) {
-  .strip { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .strip { gap: 4px; }
 }
