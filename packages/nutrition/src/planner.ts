@@ -81,6 +81,18 @@ export interface Meal {
 /** I pasti pianificati di un giorno. */
 export type DayMeals = Partial<Record<MealSlot, Meal>>;
 
+/**
+ * Prodotto aggiunto a mano alla lista della spesa di una settimana, oltre a quelli dei pasti.
+ * `quantity` è `null` per "quanto basta" o se non indicata.
+ */
+export interface ExtraItem {
+  id: string;
+  name: string;
+  quantity: number | null;
+  unit: Unit;
+  aisle: Aisle;
+}
+
 /** Tutti i dati dell'app, salvati insieme. */
 export interface AppData {
   version: 1;
@@ -90,4 +102,6 @@ export interface AppData {
   meals: Record<IsoDate, DayMeals>;
   /** Prodotti già presi della lista della spesa, per lunedì della settimana. */
   checked: Record<IsoDate, string[]>;
+  /** Prodotti aggiunti a mano alla lista della spesa, per lunedì della settimana. */
+  extras: Record<IsoDate, ExtraItem[]>;
 }

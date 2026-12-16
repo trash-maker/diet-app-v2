@@ -68,10 +68,14 @@ Il modello è in `packages/nutrition/src/planner.ts`:
   può essere *già in casa* (es. un avanzo): non entra nella lista della spesa, che lo elenca a parte.
   Un pasto può avere anche solo la descrizione (es. "Cena fuori"). I pasti salvati prima della
   descrizione (solo l'elenco dei piatti) vengono riletti senza perdite;
-- **prodotti presi** della lista della spesa, per lunedì della settimana.
+- **prodotti aggiunti a mano** alla lista della spesa, per lunedì della settimana: nome, quantità,
+  unità e reparto. Restano righe a sé anche se il prodotto viene già dai pasti e, a differenza di
+  quelli, si possono eliminare (con "Annulla" per qualche secondo);
+- **prodotti presi** della lista della spesa, per lunedì della settimana (`extra:<id>` per quelli
+  aggiunti a mano).
 
 Le pagine cambiano i dati solo con le funzioni pure del pacchetto (`setMeal`, `saveRecipe`,
-`removeParticipant`…) passate a `update` di `useAppData`; `parseAppData` scarta ciò che non riconosce
+`removeParticipant`, `addExtra`…) passate a `update` di `useAppData`; `parseAppData` scarta ciò che non riconosce
 quando rilegge i dati salvati. Più schede aperte restano allineate tramite l'evento `storage`.
 
 ## Regole

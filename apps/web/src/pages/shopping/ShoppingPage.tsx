@@ -1,6 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AISLE_LABELS, MEAL_SLOT_LABELS, atHomePortions, buildShoppingList, clearChecked, formatQuantity, startOfWeek, toggleChecked, weekDates } from '@diet-app/nutrition';
+import {
+  AISLE_LABELS,
+  MEAL_SLOT_LABELS,
+  addExtra,
+  atHomePortions,
+  buildShoppingList,
+  clearChecked,
+  extraKey,
+  formatQuantity,
+  removeExtra,
+  startOfWeek,
+  toggleChecked,
+  weekDates,
+  type ExtraItem,
+  type IsoDate,
+} from '@diet-app/nutrition';
 import { AppShell } from '@/components/app-shell';
 import { EmptyState } from '@/components/empty-state';
 import { ViewTabs } from '@/components/view-tabs';
@@ -13,18 +28,32 @@ import { routes } from '@/routes';
 import { useTheme } from '@/theme';
 import { AisleGroup } from './components/aisle-group';
 import { AtHomeList, type AtHomeListItem } from './components/at-home-list';
+import { ExtraDialog } from './components/extra-dialog';
 import { ShoppingProgress } from './components/shopping-progress';
+import { UndoToast } from './components/undo-toast';
+import { useExtraForm } from './hooks/useExtraForm';
 import styles from './ShoppingPage.module.css';
 
-/** Lista della spesa della settimana scelta, calcolata dalla pianificazione. */
+/** Un prodotto appena eliminato, per poterlo rimettere com'era. */
+interface Removed {
+  weekStart: IsoDate;
+  item: ExtraItem;
+  index: number;
+  checked: boolean;
+}
+
+/** Lista della spesa della settimana scelta: i prodotti dei pasti più quelli aggiunti a mano. */
 export function ShoppingPage() {
   const { theme, setTheme } = useTheme();
   const { data, update, saveFailed } = useAppData();
   const week = useWeekParams();
   const [hideTaken, setHideTaken] = useState(false);
+  const [removed, setRemoved] = useState<Removed | null>(null);
+  const form = useExtraForm(data.recipes);
 
   const dates = weekDates(week.weekStart);
-  const groups = buildShoppingList(data.meals, dates, data.recipes);
+  const extras = data.extras[week.weekStart] ?? [];
+  const groups = buildShoppingList(data.meals, dates, data.recipes, extras);
   const recipeNames = new Map(data.recipes.map((r) => [r.id, r.name]));
   const atHome: AtHomeListItem[] = atHomePortions(data.meals, dates).map((p) => {
     const recipe = recipeNames.get(p.recipeId) ?? 'Ricetta eliminata';
@@ -42,6 +71,33 @@ export function ShoppingPage() {
   const checked = new Set(data.checked[week.weekStart] ?? []);
   const total = groups.reduce((sum, g) => sum + g.items.length, 0);
   const taken = groups.reduce((sum, g) => sum + g.items.filter((i) => checked.has(i.key)).length, 0);
+
+  const addProduct = () => {
+    const item = form.submit();
+    if (!item) return;
+    update((d) => addExtra(d, week.weekStart, item));
+    form.close();
+  };
+
+  const removeProduct = (key: string) => {
+    const index = extras.findIndex((e) => extraKey(e.id) === key);
+    const item = extras[index];
+    if (!item) return;
+    update((d) => removeExtra(d, week.weekStart, item.id));
+    setRemoved({ weekStart: week.weekStart, item, index, checked: checked.has(key) });
+  };
+
+  const undoRemove = () => {
+    if (!removed) return;
+    update((d) => addExtra(d, removed.weekStart, removed.item, { index: removed.index, checked: removed.checked }));
+    setRemoved(null);
+  };
+
+  const addButton = (
+    <button type="button" className="btn" onClick={form.start}>
+      <span aria-hidden="true">+</span> Aggiungi un prodotto
+    </button>
+  );
 
   return (
     <AppShell active="planning" theme={theme} onThemeChange={setTheme} saveFailed={saveFailed}>
@@ -61,12 +117,15 @@ export function ShoppingPage() {
         <EmptyState
           title="Nessun pasto pianificato"
           actions={
-            <Link to={routes.planning + week.search} className="btn btnPrimary">
-              Pianifica la settimana
-            </Link>
+            <>
+              <Link to={routes.planning + week.search} className="btn btnPrimary">
+                Pianifica la settimana
+              </Link>
+              {addButton}
+            </>
           }
         >
-          <p>La lista della spesa si compone da sola con gli ingredienti dei pasti pianificati in questa settimana.</p>
+          <p>La lista della spesa si compone da sola con gli ingredienti dei pasti pianificati in questa settimana. Puoi anche aggiungere a mano i prodotti che ti servono.</p>
         </EmptyState>
       ) : (
         <>
@@ -79,6 +138,7 @@ export function ShoppingPage() {
               onReset={() => update((d) => clearChecked(d, week.weekStart))}
             />
           )}
+          <div className={styles.actions}>{addButton}</div>
           {atHome.length > 0 && <AtHomeList items={atHome} />}
           {total === 0 ? (
             <p className={styles.done}>Niente da comprare: i piatti di questa settimana sono già in casa.</p>
@@ -100,16 +160,38 @@ export function ShoppingPage() {
                       quantity: formatQuantity(item.quantity, item.unit),
                       recipes: item.recipes.join(', '),
                       taken: checked.has(item.key),
+                      extra: item.extraId !== undefined,
                     }))}
                     onToggle={(key) => update((d) => toggleChecked(d, week.weekStart, key))}
+                    onRemove={removeProduct}
                   />
                 );
               })}
             </div>
           )}
-          <p className={styles.note}>Le quantità sommano gli ingredienti di ogni piatto pianificato, moltiplicati per il numero di persone che lo mangiano. I pezzi sono arrotondati per eccesso. I piatti segnati “già in casa” sono esclusi.</p>
+          <p className={styles.note}>Le quantità sommano gli ingredienti di ogni piatto pianificato, moltiplicati per il numero di persone che lo mangiano. I pezzi sono arrotondati per eccesso. I piatti segnati “già in casa” sono esclusi. I prodotti aggiunti da te valgono solo per questa settimana e si possono eliminare.</p>
         </>
       )}
+
+      {form.open && (
+        <ExtraDialog
+          eyebrow={`Spesa · ${formatWeekRange(week.weekStart)}`}
+          name={form.values.name}
+          quantity={form.values.quantity}
+          unit={form.values.unit}
+          aisle={form.values.aisle}
+          nameError={form.errors.name}
+          quantityError={form.errors.quantity}
+          suggestions={form.suggestions.map((s) => s.name)}
+          onNameChange={form.setName}
+          onQuantityChange={form.setQuantity}
+          onUnitChange={form.setUnit}
+          onAisleChange={form.setAisle}
+          onSubmit={addProduct}
+          onClose={form.close}
+        />
+      )}
+      {removed && <UndoToast key={removed.item.id} message={`“${removed.item.name}” eliminato`} onUndo={undoRemove} onDismiss={() => setRemoved(null)} />}
     </AppShell>
   );
 }

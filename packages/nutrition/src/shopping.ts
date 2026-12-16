@@ -1,5 +1,6 @@
 import { MEAL_SLOTS, type MealSlot } from './meals';
-import { AISLES, type Aisle, type DayMeals, type Recipe, type Unit } from './planner';
+import { extraKey } from './app-data';
+import { AISLES, type Aisle, type DayMeals, type ExtraItem, type Recipe, type Unit } from './planner';
 import type { IsoDate } from './week';
 
 export interface ShoppingItem {
@@ -10,8 +11,10 @@ export interface ShoppingItem {
   /** Totale da comprare; `null` per le dosi "quanto basta". */
   quantity: number | null;
   aisle: Aisle;
-  /** Ricette che usano il prodotto, per nome. */
+  /** Ricette che usano il prodotto, per nome; vuoto per i prodotti aggiunti a mano. */
   recipes: string[];
+  /** Presente se il prodotto è stato aggiunto a mano: si può eliminare. */
+  extraId?: string;
 }
 
 export interface ShoppingGroup {
@@ -25,9 +28,15 @@ export const shoppingKey = (name: string, unit: Unit) => `${name.trim().toLocale
  * Lista della spesa dei giorni indicati: somma gli ingredienti di ogni piatto
  * moltiplicati per il numero di persone che lo mangiano, raggruppati per reparto.
  * I pezzi si comprano interi: il totale della settimana è arrotondato per eccesso.
- * I piatti già in casa non contano.
+ * I piatti già in casa non contano. I prodotti aggiunti a mano restano righe a sé,
+ * dopo quelli dei pasti del loro reparto, nell'ordine in cui sono stati aggiunti.
  */
-export function buildShoppingList(meals: Readonly<Record<IsoDate, DayMeals>>, dates: readonly IsoDate[], recipes: readonly Recipe[]): ShoppingGroup[] {
+export function buildShoppingList(
+  meals: Readonly<Record<IsoDate, DayMeals>>,
+  dates: readonly IsoDate[],
+  recipes: readonly Recipe[],
+  extras: readonly ExtraItem[] = [],
+): ShoppingGroup[] {
   const recipeById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
   const items = new Map<string, ShoppingItem>();
 
@@ -61,7 +70,16 @@ export function buildShoppingList(meals: Readonly<Record<IsoDate, DayMeals>>, da
 
   const sorted = [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'it'));
   for (const item of sorted) item.recipes.sort((a, b) => a.localeCompare(b, 'it'));
-  return AISLES.map((aisle) => ({ aisle, items: sorted.filter((item) => item.aisle === aisle) })).filter((group) => group.items.length > 0);
+  const added: ShoppingItem[] = extras.map((extra) => ({
+    key: extraKey(extra.id),
+    name: extra.name,
+    unit: extra.unit,
+    quantity: extra.unit === 'qb' ? null : extra.quantity,
+    aisle: extra.aisle,
+    recipes: [],
+    extraId: extra.id,
+  }));
+  return AISLES.map((aisle) => ({ aisle, items: [...sorted, ...added].filter((item) => item.aisle === aisle) })).filter((group) => group.items.length > 0);
 }
 
 /** Un piatto già in casa, escluso dalla lista della spesa. */
