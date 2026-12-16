@@ -1,4 +1,4 @@
-import { MEAL_SLOTS } from './meals';
+import { MEAL_SLOTS, type MealSlot } from './meals';
 import { AISLES, type Aisle, type DayMeals, type Recipe, type Unit } from './planner';
 import type { IsoDate } from './week';
 
@@ -25,6 +25,7 @@ export const shoppingKey = (name: string, unit: Unit) => `${name.trim().toLocale
  * Lista della spesa dei giorni indicati: somma gli ingredienti di ogni piatto
  * moltiplicati per il numero di persone che lo mangiano, raggruppati per reparto.
  * I pezzi si comprano interi: il totale della settimana è arrotondato per eccesso.
+ * I piatti già in casa non contano.
  */
 export function buildShoppingList(meals: Readonly<Record<IsoDate, DayMeals>>, dates: readonly IsoDate[], recipes: readonly Recipe[]): ShoppingGroup[] {
   const recipeById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
@@ -34,10 +35,10 @@ export function buildShoppingList(meals: Readonly<Record<IsoDate, DayMeals>>, da
     const day = meals[date];
     if (!day) continue;
     for (const slot of MEAL_SLOTS) {
-      for (const portion of day[slot] ?? []) {
+      for (const portion of day[slot]?.portions ?? []) {
         const recipe = recipeById.get(portion.recipeId);
         const people = portion.participantIds.length;
-        if (!recipe || people === 0) continue;
+        if (!recipe || people === 0 || portion.atHome) continue;
         for (const ingredient of recipe.ingredients) {
           if (!ingredient.name.trim()) continue;
           const key = shoppingKey(ingredient.name, ingredient.unit);
@@ -61,6 +62,30 @@ export function buildShoppingList(meals: Readonly<Record<IsoDate, DayMeals>>, da
   const sorted = [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'it'));
   for (const item of sorted) item.recipes.sort((a, b) => a.localeCompare(b, 'it'));
   return AISLES.map((aisle) => ({ aisle, items: sorted.filter((item) => item.aisle === aisle) })).filter((group) => group.items.length > 0);
+}
+
+/** Un piatto già in casa, escluso dalla lista della spesa. */
+export interface AtHomePortion {
+  date: IsoDate;
+  slot: MealSlot;
+  recipeId: string;
+  participantIds: string[];
+  /** Vero se nel pasto ci sono altri piatti: serve dire di chi è. */
+  split: boolean;
+}
+
+/** Piatti già in casa dei giorni indicati, in ordine di giorno e di pasto. */
+export function atHomePortions(meals: Readonly<Record<IsoDate, DayMeals>>, dates: readonly IsoDate[]): AtHomePortion[] {
+  const found: AtHomePortion[] = [];
+  for (const date of dates) {
+    for (const slot of MEAL_SLOTS) {
+      const portions = meals[date]?.[slot]?.portions ?? [];
+      for (const portion of portions) {
+        if (portion.atHome) found.push({ date, slot, recipeId: portion.recipeId, participantIds: [...portion.participantIds], split: portions.length > 1 });
+      }
+    }
+  }
+  return found;
 }
 
 /** Per eccesso, ignorando gli errori di arrotondamento delle somme (0,1 + 0,2 non deve dare 1). */

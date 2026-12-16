@@ -3,6 +3,7 @@ import {
   addParticipant,
   allowedRecipes,
   assignmentsToPortions,
+  atHomePortions,
   availability,
   buildShoppingList,
   clearChecked,
@@ -118,6 +119,22 @@ describe('lista della spesa', () => {
     expect(quantity('Farina')).toBe(62.5);
   });
 
+  it('non conta i piatti già in casa e li elenca a parte', () => {
+    let data = setMeal(base(), '2026-12-14', 'lunch', [
+      { recipeId: 'pasta', participantIds: ['anna'] },
+      { recipeId: 'pasta', participantIds: ['marco'], atHome: true },
+    ]);
+    data = setMeal(data, '2026-12-15', 'dinner', [{ recipeId: 'salmon', participantIds: ['anna'], atHome: true }]);
+    const dates = ['2026-12-14', '2026-12-15'];
+    const items = buildShoppingList(data.meals, dates, data.recipes).flatMap((g) => g.items);
+    expect(items.find((i) => i.name === 'Pasta integrale')?.quantity).toBe(70);
+    expect(items.some((i) => i.recipes.includes('Salmone e patate'))).toBe(false);
+    expect(atHomePortions(data.meals, dates)).toEqual([
+      { date: '2026-12-14', slot: 'lunch', recipeId: 'pasta', participantIds: ['marco'], split: true },
+      { date: '2026-12-15', slot: 'dinner', recipeId: 'salmon', participantIds: ['anna'], split: false },
+    ]);
+  });
+
   it('formatta le quantità', () => {
     expect(formatQuantity(1500, 'g')).toBe('1,5 kg');
     expect(formatQuantity(250, 'ml')).toBe('250 ml');
@@ -132,13 +149,21 @@ describe('dati dell’app', () => {
     expect(setMeal(data, '2026-12-14', 'lunch', []).meals).toEqual({});
   });
 
+  it('un pasto può avere solo la descrizione; la descrizione resta togliendo i piatti', () => {
+    const data = setMeal(base(), '2026-12-14', 'dinner', [], '  Cena fuori ');
+    expect(data.meals['2026-12-14']?.dinner).toEqual({ portions: [], description: 'Cena fuori' });
+    const withDish = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'] }], 'Avanzo');
+    expect(removeRecipe(withDish, 'pasta').meals['2026-12-14']?.lunch).toEqual({ portions: [], description: 'Avanzo' });
+    expect(setMeal(data, '2026-12-14', 'dinner', [], '   ').meals).toEqual({});
+  });
+
   it('togliendo una persona la toglie anche dai piatti e dai giorni ammessi', () => {
     let data = setMeal(base(), '2026-12-14', 'lunch', [
       { recipeId: 'pasta', participantIds: ['anna'] },
       { recipeId: 'salmon', participantIds: ['marco'] },
     ]);
     data = removeParticipant(data, 'anna');
-    expect(data.meals['2026-12-14']?.lunch).toEqual([{ recipeId: 'salmon', participantIds: ['marco'] }]);
+    expect(data.meals['2026-12-14']?.lunch).toEqual({ portions: [{ recipeId: 'salmon', participantIds: ['marco'] }] });
     expect(data.recipes[0]?.excludedDays).toEqual({});
   });
 
@@ -169,10 +194,17 @@ describe('dati dell’app', () => {
     expect(lastServedBefore(data.meals, 'salmon', '2026-12-16')).toBeNull();
   });
 
+  it('rilegge i pasti salvati prima della descrizione (solo l’elenco dei piatti)', () => {
+    const old = { version: 1, meals: { '2026-12-14': { lunch: [{ recipeId: 'pasta', participantIds: ['anna'], atHome: 'sì' }] } } };
+    expect(parseAppData(old)?.meals).toEqual({ '2026-12-14': { lunch: { portions: [{ recipeId: 'pasta', participantIds: ['anna'] }] } } });
+  });
+
   it('rilegge i dati salvati scartando ciò che non riconosce', () => {
     const data = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'] }]);
     expect(parseAppData(JSON.parse(JSON.stringify(data)))).toEqual(data);
     expect(parseAppData({ version: 2 })).toBeNull();
+    const full = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'], atHome: true }], 'Avanzo');
+    expect(parseAppData(JSON.parse(JSON.stringify(full)))).toEqual(full);
     expect(parseAppData({ version: 1, participants: [{ id: 1 }], meals: { ieri: {} } })).toEqual(emptyAppData());
   });
 });

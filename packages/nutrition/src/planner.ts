@@ -68,10 +68,18 @@ export interface Recipe {
 export interface Portion {
   recipeId: string;
   participantIds: string[];
+  /** Ingredienti già in casa (es. un avanzo): il piatto non entra nella lista della spesa. */
+  atHome?: boolean;
 }
 
-/** I pasti pianificati di un giorno: per ogni pasto, i suoi piatti (uno se è lo stesso per tutti). */
-export type DayMeals = Partial<Record<MealSlot, Portion[]>>;
+/** Un pasto pianificato: i suoi piatti (uno se è lo stesso per tutti) e una descrizione facoltativa. */
+export interface Meal {
+  portions: Portion[];
+  description?: string;
+}
+
+/** I pasti pianificati di un giorno. */
+export type DayMeals = Partial<Record<MealSlot, Meal>>;
 
 /** Tutti i dati dell'app, salvati insieme. */
 export interface AppData {

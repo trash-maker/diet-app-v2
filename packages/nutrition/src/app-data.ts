@@ -1,5 +1,5 @@
 import { MEAL_SLOTS, type MealSlot } from './meals';
-import { AISLES, TONES, UNITS, type AppData, type DayMeals, type Ingredient, type Participant, type Portion, type Recipe } from './planner';
+import { AISLES, TONES, UNITS, type AppData, type DayMeals, type Ingredient, type Meal, type Participant, type Portion, type Recipe } from './planner';
 import { WEEKDAYS, isIsoDate, type IsoDate, type Weekday } from './week';
 
 export function emptyAppData(): AppData {
@@ -47,20 +47,37 @@ function parseRecipe(value: unknown): Recipe | null {
   };
 }
 
+function parsePortions(value: unknown): Portion[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isObject)
+    .filter((p) => isString(p.recipeId))
+    .map((p) => ({ recipeId: p.recipeId as string, participantIds: strings(p.participantIds), ...(p.atHome === true ? { atHome: true } : {}) }));
+}
+
 function parseDay(value: unknown): DayMeals {
   const day: DayMeals = {};
   if (!isObject(value)) return day;
   for (const slot of MEAL_SLOTS) {
-    const list = value[slot];
-    if (!Array.isArray(list)) continue;
-    const portions = list
-      .filter(isObject)
-      .filter((p) => isString(p.recipeId))
-      .map((p) => ({ recipeId: p.recipeId as string, participantIds: strings(p.participantIds) }))
-      .filter((p) => p.participantIds.length > 0);
-    if (portions.length > 0) day[slot] = portions;
+    const raw = value[slot];
+    // Prima della descrizione un pasto era solo l'elenco dei suoi piatti.
+    const meal = Array.isArray(raw) ? normalizeMeal(parsePortions(raw), '') : isObject(raw) ? normalizeMeal(parsePortions(raw.portions), isString(raw.description) ? raw.description : '') : null;
+    if (meal) day[slot] = meal;
   }
   return day;
+}
+
+/**
+ * Pasto da salvare: piatti senza persone scartati, descrizione senza spazi ai lati,
+ * `atHome` solo se vero. `null` se non resta né un piatto né una descrizione.
+ */
+function normalizeMeal(portions: readonly Portion[], description: string): Meal | null {
+  const kept = portions
+    .filter((p) => p.participantIds.length > 0)
+    .map((p) => ({ recipeId: p.recipeId, participantIds: [...p.participantIds], ...(p.atHome ? { atHome: true } : {}) }));
+  const text = description.trim();
+  if (kept.length === 0 && !text) return null;
+  return text ? { portions: kept, description: text } : { portions: kept };
 }
 
 /** Dati dell'app da un valore letto (es. JSON salvato); `null` se non sono dati di questa app. */
@@ -85,11 +102,11 @@ export function parseAppData(raw: unknown): AppData | null {
 
 // --- Modifiche: ogni funzione restituisce dati nuovi e lascia intatti quelli ricevuti. ---
 
-/** Sostituisce i piatti di un pasto; senza piatti il pasto torna vuoto. */
-export function setMeal(data: AppData, date: IsoDate, slot: MealSlot, portions: readonly Portion[]): AppData {
+/** Sostituisce un pasto; senza piatti né descrizione il pasto torna vuoto. */
+export function setMeal(data: AppData, date: IsoDate, slot: MealSlot, portions: readonly Portion[], description = ''): AppData {
   const day: DayMeals = { ...data.meals[date] };
-  const kept = portions.filter((p) => p.participantIds.length > 0);
-  if (kept.length > 0) day[slot] = kept.map((p) => ({ recipeId: p.recipeId, participantIds: [...p.participantIds] }));
+  const meal = normalizeMeal(portions, description);
+  if (meal) day[slot] = meal;
   else delete day[slot];
   const meals = { ...data.meals };
   if (Object.keys(day).length > 0) meals[date] = day;
@@ -160,10 +177,10 @@ function mapPortions(data: AppData, map: (portion: Portion) => Portion | null): 
   let result = data;
   for (const [date, day] of Object.entries(data.meals)) {
     for (const slot of MEAL_SLOTS) {
-      const portions = day[slot];
-      if (!portions) continue;
-      const next = portions.map(map).filter((p): p is Portion => p !== null && p.participantIds.length > 0);
-      result = setMeal(result, date, slot, next);
+      const meal = day[slot];
+      if (!meal) continue;
+      const next = meal.portions.map(map).filter((p): p is Portion => p !== null && p.participantIds.length > 0);
+      result = setMeal(result, date, slot, next, meal.description);
     }
   }
   return result;
@@ -174,7 +191,7 @@ export function lastServedBefore(meals: Readonly<Record<IsoDate, DayMeals>>, rec
   let last: IsoDate | null = null;
   for (const [date, day] of Object.entries(meals)) {
     if (date >= before || (last !== null && date <= last)) continue;
-    if (MEAL_SLOTS.some((slot) => day[slot]?.some((p) => p.recipeId === recipeId))) last = date;
+    if (MEAL_SLOTS.some((slot) => day[slot]?.portions.some((p) => p.recipeId === recipeId))) last = date;
   }
   return last;
 }

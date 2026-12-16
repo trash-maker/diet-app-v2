@@ -1,6 +1,6 @@
-import { assignmentsToPortions, portionsToAssignments } from './assignments';
+import { assignmentsToPortions, portionsAtHome, portionsToAssignments } from './assignments';
 import type { MealSlot } from './meals';
-import type { Participant, Portion, Recipe } from './planner';
+import type { Meal, Participant, Portion, Recipe } from './planner';
 import { availability } from './recipes';
 import type { Weekday } from './week';
 
@@ -13,6 +13,12 @@ export interface MealDraft {
   shared: string | null;
   /** Ricetta di ciascuno, nel modo `split`. */
   perPerson: Record<string, string | null>;
+  /** Piatto di tutti già in casa, nel modo `shared`. */
+  sharedAtHome: boolean;
+  /** Piatto di ciascuno già in casa, nel modo `split`. */
+  atHome: Record<string, boolean>;
+  /** Descrizione del pasto, valida in entrambi i modi. */
+  description: string;
 }
 
 /** Problema di una scelta: manca la ricetta, non è per questo pasto o non è ammessa per qualcuno. */
@@ -23,8 +29,9 @@ export interface DraftIssues {
   perPerson: Record<string, DraftIssue>;
 }
 
-/** Bozza dai piatti salvati; un pasto vuoto parte con chi fa di solito quel pasto. */
-export function draftFromPortions(portions: readonly Portion[], participants: readonly Participant[], slot: MealSlot): MealDraft {
+/** Bozza dal pasto salvato; un pasto senza piatti parte con chi fa di solito quel pasto. */
+export function draftFromMeal(meal: Meal | undefined, participants: readonly Participant[], slot: MealSlot): MealDraft {
+  const portions = meal?.portions ?? [];
   const ids = participants.map((p) => p.id);
   const assignments = portionsToAssignments(portions, ids);
   const eats: Record<string, boolean> = {};
@@ -34,7 +41,15 @@ export function draftFromPortions(portions: readonly Portion[], participants: re
   } else {
     for (const id of ids) eats[id] = assignments[id] !== null;
   }
-  return { mode: portions.length > 1 ? 'split' : 'shared', eats, shared: portions[0]?.recipeId ?? null, perPerson: assignments };
+  return {
+    mode: portions.length > 1 ? 'split' : 'shared',
+    eats,
+    shared: portions[0]?.recipeId ?? null,
+    perPerson: assignments,
+    sharedAtHome: portions[0]?.atHome === true,
+    atHome: portionsAtHome(portions, ids),
+    description: meal?.description ?? '',
+  };
 }
 
 export const eaters = (draft: MealDraft, participants: readonly Participant[]) => participants.filter((p) => draft.eats[p.id]).map((p) => p.id);
@@ -45,21 +60,35 @@ export function switchMode(draft: MealDraft, mode: MealDraft['mode'], participan
   const ids = eaters(draft, participants);
   if (mode === 'split') {
     const perPerson = { ...draft.perPerson };
-    for (const id of ids) perPerson[id] = perPerson[id] ?? draft.shared;
-    return { ...draft, mode, perPerson };
+    const atHome = { ...draft.atHome };
+    for (const id of ids) {
+      if (perPerson[id]) continue;
+      perPerson[id] = draft.shared;
+      atHome[id] = draft.sharedAtHome;
+    }
+    return { ...draft, mode, perPerson, atHome };
   }
-  const first = ids.map((id) => draft.perPerson[id]).find((recipeId) => recipeId);
-  return { ...draft, mode, shared: draft.shared ?? first ?? null };
+  if (draft.shared) return { ...draft, mode };
+  const first = ids.find((id) => draft.perPerson[id]);
+  return { ...draft, mode, shared: first ? (draft.perPerson[first] ?? null) : null, sharedAtHome: first ? draft.atHome[first] === true : draft.sharedAtHome };
 }
 
-/** Piatti da salvare: chi mangia la stessa ricetta finisce nello stesso piatto. */
+/** Tutti mangiano il piatto di una persona, anche se è già in casa. */
+export function copyToAll(draft: MealDraft, participantId: string): MealDraft {
+  return { ...draft, mode: 'shared', shared: draft.perPerson[participantId] ?? null, sharedAtHome: draft.atHome[participantId] === true };
+}
+
+/** Piatti da salvare: chi mangia la stessa ricetta (e la ha in casa o no) finisce nello stesso piatto. */
 export function draftToPortions(draft: MealDraft, participants: readonly Participant[]): Portion[] {
   const ids = participants.map((p) => p.id);
   const assignments: Record<string, string | null> = {};
+  const atHome: Record<string, boolean> = {};
   for (const id of ids) {
-    assignments[id] = draft.eats[id] ? (draft.mode === 'shared' ? draft.shared : (draft.perPerson[id] ?? null)) : null;
+    const shared = draft.mode === 'shared';
+    assignments[id] = draft.eats[id] ? (shared ? draft.shared : (draft.perPerson[id] ?? null)) : null;
+    atHome[id] = shared ? draft.sharedAtHome : draft.atHome[id] === true;
   }
-  return assignmentsToPortions(assignments, ids);
+  return assignmentsToPortions(assignments, ids, atHome);
 }
 
 function issueOf(recipe: Recipe | undefined, ids: string[], weekday: Weekday, slot: MealSlot): DraftIssue | undefined {
