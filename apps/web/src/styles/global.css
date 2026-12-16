@@ -38,6 +38,10 @@
   --color-error-border: light-dark(#fecaca, #7f1d1d);
   --color-tag: var(--green-100); /* etichette dei pasti */
   --color-tag-text: light-dark(#14532d, #bbf7d0);
+  /* striscia della modalità demo */
+  --color-demo: light-dark(#fef3c7, #422006);
+  --color-demo-text: light-dark(#78350f, #fde68a);
+  --color-demo-border: light-dark(#fde68a, #713f12);
   --color-star: light-dark(#d97706, #fbbf24); /* stella dell'invito su GitHub */
   --color-split: light-dark(#f5f3ff, #1e1a33); /* pasti con un piatto diverso per persona */
   --color-split-border: light-dark(#c4b5fd, #5b4a9e);

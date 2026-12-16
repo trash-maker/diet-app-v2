@@ -27,7 +27,7 @@ Richiede Node.js 20.19 o successivo.
 │           ├── routes.ts        # percorsi delle pagine
 │           ├── styles/global.css# token colore chiaro/scuro con light-dark()
 │           ├── theme/           # tema chiaro/scuro (hook + persistenza)
-│           ├── data/            # archivio dei dati in localStorage + hook useAppData
+│           ├── data/            # modalità (demo), sorgenti dati e hook useAppData
 │           ├── lib/             # funzioni pure condivise (date in italiano, schede delle viste)
 │           ├── hooks/           # hook condivisi da più pagine
 │           ├── components/      # componenti dumb condivisi
@@ -44,8 +44,21 @@ Richiede Node.js 20.19 o successivo.
 
 ## Dati
 
-Per ora i dati restano nel browser: `localStorage`, chiave `diet-app:data`, un unico JSON con
-`version: 1`. Il modello è in `packages/nutrition/src/planner.ts`:
+L'app si usa in **modalità demo**: dalla landing, "Prova la demo" carica tre persone e tredici ricette
+d'esempio e i dati restano nel browser. Senza una modalità scelta, le pagine dell'app rimandano alla
+landing. La modalità con account e sincronizzazione arriverà come seconda sorgente dati.
+
+| Chiave `localStorage` | Contenuto |
+|---|---|
+| `diet-app:mode` | modalità scelta (`demo`) |
+| `diet-app:demo:data` | dati della demo: un unico JSON con `version: 1` |
+| `diet-app:theme` | tema chiaro o scuro, se scelto |
+
+I dati salvati sotto la vecchia chiave `diet-app:data` vengono spostati nella demo al primo avvio.
+Le pagine leggono i dati con `useAppData`, che li prende dalla `DataSource` della modalità attiva
+(`apps/web/src/data/`): oggi `createLocalDataSource`, domani una sorgente sincronizzata.
+
+Il modello è in `packages/nutrition/src/planner.ts`:
 
 - **partecipanti** con colore e pasti abituali;
 - **ricette** con pasti in cui si servono, ingredienti per porzione (quantità, unità, reparto) e,

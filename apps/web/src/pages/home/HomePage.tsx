@@ -1,4 +1,6 @@
 import { MEAL_SLOTS, MEAL_SLOT_LABELS } from '@diet-app/nutrition';
+import { useNavigate } from 'react-router-dom';
+import { useSession } from '@/data';
 import { routes } from '@/routes';
 import { useTheme } from '@/theme';
 import { CtaBanner } from './components/cta-banner';
@@ -17,24 +19,40 @@ const NAV_LINKS = [
 ];
 const MEAL_NAMES = MEAL_SLOTS.map((slot) => MEAL_SLOT_LABELS[slot]);
 const ILLUSTRATION_TONES = weekIllustrationTones();
+const DEMO_NOTE = 'Senza registrazione: i dati restano su questo dispositivo.';
 
-/** Landing page: presenta la webapp e porta alla pianificazione. */
+/** Landing page: presenta la webapp e porta nella demo. */
 export function HomePage() {
   const { theme, setTheme } = useTheme();
+  const { mode, startDemo } = useSession();
+  const navigate = useNavigate();
+
+  const startLabel = mode === 'demo' ? 'Continua la demo' : 'Prova la demo';
+  const handleStart = () => {
+    startDemo();
+    navigate(routes.planning);
+  };
 
   return (
     <>
-      <SiteHeader links={NAV_LINKS} appTo={routes.planning} theme={theme} onThemeChange={setTheme} />
+      <SiteHeader links={NAV_LINKS} appLabel={startLabel} onApp={handleStart} theme={theme} onThemeChange={setTheme} />
       <main>
         <Hero
-          startTo={routes.planning}
+          startLabel={startLabel}
+          onStart={handleStart}
+          note={DEMO_NOTE}
           howItWorksHref={`#${SECTION_IDS.howItWorks}`}
           illustrationTones={ILLUSTRATION_TONES}
         />
         <FeatureGrid id={SECTION_IDS.features} features={FEATURES} />
         <MealsStrip meals={MEAL_NAMES} />
         <HowItWorks id={SECTION_IDS.howItWorks} steps={STEPS} />
-        <CtaBanner to={routes.planning} />
+        <CtaBanner
+          title="Provala sulla tua settimana"
+          lead="La demo parte con tre persone e tredici ricette già pronte: cambiale, pianifica e spunta la spesa."
+          actionLabel={startLabel}
+          onAction={handleStart}
+        />
       </main>
       <SiteFooter copyright={COPYRIGHT} repoUrl={REPO_URL} />
     </>
