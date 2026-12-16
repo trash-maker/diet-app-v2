@@ -1,18 +1,20 @@
-import { Link } from 'react-router-dom';
 import type { Tone } from '../../lib/week-illustration';
 import { WeekIllustration } from '../week-illustration';
 import styles from './Hero.module.css';
 
 export interface HeroProps {
-  /** Destinazione del pulsante principale. */
-  startTo: string;
+  /** Testo del pulsante principale, es. "Prova la demo". */
+  startLabel: string;
+  onStart: () => void;
+  /** Riga sotto i pulsanti, es. dove restano i dati. */
+  note?: string;
   /** Ancora della sezione "Come funziona". */
   howItWorksHref: string;
   illustrationTones: readonly Tone[];
 }
 
 /** Apertura della landing: titolo, presentazione e inviti all'azione. */
-export function Hero({ startTo, howItWorksHref, illustrationTones }: HeroProps) {
+export function Hero({ startLabel, onStart, note, howItWorksHref, illustrationTones }: HeroProps) {
   return (
     <section className={styles.hero}>
       <div className={styles.inner}>
@@ -24,13 +26,14 @@ export function Hero({ startTo, howItWorksHref, illustrationTones }: HeroProps) 
             e porta al supermercato la lista della spesa già pronta.
           </p>
           <div className={styles.actions}>
-            <Link to={startTo} className={styles.primary}>
-              Inizia a pianificare
-            </Link>
+            <button type="button" className={styles.primary} onClick={onStart}>
+              {startLabel}
+            </button>
             <a href={howItWorksHref} className={styles.secondary}>
               Scopri come funziona
             </a>
           </div>
+          {note && <p className={styles.note}>{note}</p>}
         </div>
         <div className={styles.art}>
           <WeekIllustration tones={illustrationTones} />

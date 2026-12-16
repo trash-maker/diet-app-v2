@@ -1,11 +1,9 @@
 import { emptyAppData, parseAppData, type AppData } from '@diet-app/nutrition';
 
-/** Chiave in localStorage dei dati dell'app. */
-export const DATA_STORAGE_KEY = 'diet-app:data';
-
-export function readAppData(): AppData {
+/** Legge i dati salvati sotto una chiave di localStorage; vuoti se mancano o non sono leggibili. */
+export function readAppData(key: string): AppData {
   try {
-    const raw = localStorage.getItem(DATA_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     return (raw && parseAppData(JSON.parse(raw))) || emptyAppData();
   } catch {
     return emptyAppData();
@@ -13,9 +11,9 @@ export function readAppData(): AppData {
 }
 
 /** Salva i dati; `false` se il browser non li accetta (storage pieno o non disponibile). */
-export function writeAppData(data: AppData): boolean {
+export function writeAppData(key: string, data: AppData): boolean {
   try {
-    localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(key, JSON.stringify(data));
     return true;
   } catch {
     return false;

@@ -1,14 +1,17 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import type { AppData } from '@diet-app/nutrition';
-import { getData, getSaveFailed, subscribe, updateData } from './store';
+import { useSession } from './useSession';
 
 /**
- * Dati dell'app e funzione per cambiarli. `update` riceve una trasformazione pura
- * (es. `(d) => setMeal(d, date, slot, portions)`) e salva il risultato.
+ * Dati dell'app e funzione per cambiarli, dalla sorgente della modalità attiva.
+ * `update` riceve una trasformazione pura (es. `(d) => setMeal(d, date, slot, portions)`).
+ * Va usato nelle pagine protette da `<SessionGate>`, che garantisce una modalità scelta.
  */
 export function useAppData() {
-  const data = useSyncExternalStore(subscribe, getData, getData);
-  const saveFailed = useSyncExternalStore(subscribe, getSaveFailed, getSaveFailed);
-  const update = useCallback((change: (data: AppData) => AppData) => updateData(change), []);
+  const { source } = useSession();
+  if (!source) throw new Error('useAppData richiede una modalità attiva (<SessionGate>)');
+  const data = useSyncExternalStore(source.subscribe, source.getData, source.getData);
+  const saveFailed = useSyncExternalStore(source.subscribe, source.getSaveFailed, source.getSaveFailed);
+  const update = useCallback((change: (data: AppData) => AppData) => source.update(change), [source]);
   return { data, update, saveFailed };
 }
