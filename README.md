@@ -64,7 +64,10 @@ Il modello è in `packages/nutrition/src/planner.ts`:
 - **ricette** con pasti in cui si servono, ingredienti per porzione (quantità, unità, reparto) e,
   per ogni persona, i giorni in cui la ricetta *non* è ammessa;
 - **pasti**, per data e momento della giornata: un elenco di piatti, ognuno una ricetta più le persone
-  che la mangiano (un solo piatto = stesso piatto per tutti);
+  che la mangiano (un solo piatto = stesso piatto per tutti), e una descrizione facoltativa. Un piatto
+  può essere *già in casa* (es. un avanzo): non entra nella lista della spesa, che lo elenca a parte.
+  Un pasto può avere anche solo la descrizione (es. "Cena fuori"). I pasti salvati prima della
+  descrizione (solo l'elenco dei piatti) vengono riletti senza perdite;
 - **prodotti presi** della lista della spesa, per lunedì della settimana.
 
 Le pagine cambiano i dati solo con le funzioni pure del pacchetto (`setMeal`, `saveRecipe`,

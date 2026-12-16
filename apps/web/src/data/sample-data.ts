@@ -89,7 +89,7 @@ const RECIPES: Recipe[] = [
   ], { anna: [0, 1, 2, 3, 4] }),
 ];
 
-type Plan = Partial<Record<MealSlot, [recipeId: string, people: string[]][]>>;
+type Plan = Partial<Record<MealSlot, [recipeId: string, people: string[], atHome?: 'in casa'][]>>;
 const ALL = ['anna', 'marco', 'luca'];
 const AL = ['anna', 'luca'];
 
@@ -97,12 +97,18 @@ const AL = ['anna', 'luca'];
 const WEEK: Plan[] = [
   { breakfast: [['yogurt-avena', ALL]], morningSnack: [['mela', AL]], lunch: [['pasta-ceci', ALL]], afternoonSnack: [['frutta-secca', ALL]], dinner: [['salmone-patate', ALL]] },
   { breakfast: [['latte-cereali', ALL]], morningSnack: [['frutta-secca', AL]], lunch: [['insalata-farro', ['anna', 'marco']], ['riso-pollo', ['luca']]], dinner: [['frittata-zucchine', ALL]] },
-  { breakfast: [['yogurt-avena', ['anna']], ['pancake', ['marco']], ['latte-cereali', ['luca']]], morningSnack: [['mela', AL]], lunch: [['insalata-farro', ['anna', 'marco']], ['pasta-ceci', ['luca']]], afternoonSnack: [['hummus-carote', AL]], dinner: [['riso-pollo', ['anna', 'marco']], ['pasta-ceci', ['luca']]] },
+  { breakfast: [['yogurt-avena', ['anna']], ['pancake', ['marco']], ['latte-cereali', ['luca']]], morningSnack: [['mela', AL]], lunch: [['insalata-farro', ['anna', 'marco']], ['pasta-ceci', ['luca']]], afternoonSnack: [['hummus-carote', AL]], dinner: [['riso-pollo', ['anna', 'marco']], ['pasta-ceci', ['luca'], 'in casa']] },
   { breakfast: [['yogurt-avena', ALL]], lunch: [['pasta-ceci', ALL]], afternoonSnack: [['mela', ALL]], dinner: [['merluzzo-verdure', ALL]] },
   { breakfast: [['latte-cereali', ALL]], morningSnack: [['mela', AL]], lunch: [['riso-pollo', ALL]], dinner: [['frittata-zucchine', ALL]] },
   { breakfast: [['pancake', ['marco', 'luca']], ['yogurt-avena', ['anna']]], lunch: [['riso-pollo', ALL]], dinner: [['pizza', ALL]] },
   { breakfast: [['latte-cereali', ALL]], lunch: [['insalata-farro', ['anna', 'marco']], ['riso-pollo', ['luca']]], dinner: [['salmone-patate', ALL]] },
 ];
+
+/** Descrizioni d'esempio, per giorno della settimana (0 = lunedì). */
+const DESCRIPTIONS: Partial<Record<number, Partial<Record<MealSlot, string>>>> = {
+  2: { lunch: 'Doppia dose di pasta e ceci per Luca: metà per stasera', dinner: 'La pasta e ceci di Luca è l’avanzo del pranzo' },
+  5: { dinner: 'Pizza fatta in casa tutti insieme' },
+};
 
 /** Dati d'esempio: tre persone, qualche ricetta e la settimana di `today` già pianificata. */
 export function createSampleData(today: IsoDate): AppData {
@@ -118,8 +124,8 @@ export function createSampleData(today: IsoDate): AppData {
   const monday = startOfWeek(today);
   WEEK.forEach((plan, day) => {
     for (const slot of MEAL_SLOTS) {
-      const portions = (plan[slot] ?? []).map(([recipeId, people]) => ({ recipeId, participantIds: people }));
-      if (portions.length > 0) data = setMeal(data, addDays(monday, day), slot, portions);
+      const portions = (plan[slot] ?? []).map(([recipeId, people, home]) => ({ recipeId, participantIds: people, ...(home ? { atHome: true } : {}) }));
+      if (portions.length > 0) data = setMeal(data, addDays(monday, day), slot, portions, DESCRIPTIONS[day]?.[slot]);
     }
   });
   return data;

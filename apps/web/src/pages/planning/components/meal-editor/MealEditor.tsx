@@ -1,6 +1,7 @@
 import type { Tone } from '@diet-app/nutrition';
 import { Dialog } from '@/components/dialog';
 import { PersonBadge } from '@/components/person-badge';
+import { StockChoice } from '../stock-choice';
 import styles from './MealEditor.module.css';
 
 export interface RecipeOption {
@@ -17,6 +18,8 @@ export interface MealEditorPerson {
   eats: boolean;
   recipeId: string | null;
   options: RecipeOption[];
+  /** Il suo piatto è già in casa. */
+  atHome: boolean;
   error?: string;
 }
 
@@ -27,7 +30,9 @@ export interface MealEditorProps {
   eyebrow: string;
   mode: 'shared' | 'split';
   people: readonly MealEditorPerson[];
-  shared: { recipeId: string | null; options: RecipeOption[]; hint: string; error?: string };
+  shared: { recipeId: string | null; options: RecipeOption[]; hint: string; atHome: boolean; error?: string };
+  /** Descrizione facoltativa del pasto. */
+  description: string;
   /** Persona di cui copiare il piatto per tutti, nel modo per persona. */
   copyFrom?: { id: string; name: string };
   canClear: boolean;
@@ -35,6 +40,9 @@ export interface MealEditorProps {
   onToggleEats: (participantId: string) => void;
   onPickShared: (recipeId: string | null) => void;
   onPickPerson: (participantId: string, recipeId: string | null) => void;
+  onSharedAtHomeChange: (atHome: boolean) => void;
+  onPersonAtHomeChange: (participantId: string, atHome: boolean) => void;
+  onDescriptionChange: (description: string) => void;
   /** Apre l'elenco delle ricette: per tutti (`null`) o per una persona. */
   onBrowse: (participantId: string | null) => void;
   onCopyToAll: () => void;
@@ -141,6 +149,15 @@ export function MealEditor(props: MealEditorProps) {
               </label>
             ))}
           </fieldset>
+          {!nobody && (
+            <div className={styles.stock}>
+              <span className={styles.legend} aria-hidden="true">
+                Ingredienti
+              </span>
+              <StockChoice label="Ingredienti" atHome={props.shared.atHome} onChange={props.onSharedAtHomeChange} />
+              {props.shared.atHome && <span className="hint">Gli ingredienti di questo piatto non entrano nella lista della spesa.</span>}
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -166,6 +183,9 @@ export function MealEditor(props: MealEditorProps) {
                     onBrowse={() => props.onBrowse(person.id)}
                   />
                 )}
+                {person.eats && (
+                  <StockChoice label={`Ingredienti per ${person.name}`} atHome={person.atHome} onChange={(atHome) => props.onPersonAtHomeChange(person.id, atHome)} />
+                )}
               </li>
             ))}
           </ul>
@@ -177,7 +197,29 @@ export function MealEditor(props: MealEditorProps) {
         </>
       )}
 
-      {nobody && <p className="hint">Nessuno mangia questo pasto: salvando, il pasto resta vuoto.</p>}
+      <div className="field">
+        <label htmlFor="meal-description">
+          Descrizione <span className={styles.optional}>(facoltativa)</span>
+        </label>
+        <textarea
+          id="meal-description"
+          className="input"
+          rows={2}
+          maxLength={200}
+          value={props.description}
+          aria-describedby="meal-description-hint"
+          onChange={(e) => props.onDescriptionChange(e.target.value)}
+        />
+        <span id="meal-description-hint" className="hint">
+          Es. avanzi, porzione ridotta, da preparare la sera prima, cena fuori.
+        </span>
+      </div>
+
+      {nobody && (
+        <p className="hint">
+          {props.description.trim() ? 'Nessuno mangia questo pasto: salvando resta solo la descrizione.' : 'Nessuno mangia questo pasto: salvando, il pasto resta vuoto.'}
+        </p>
+      )}
     </Dialog>
   );
 }

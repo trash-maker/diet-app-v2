@@ -1,12 +1,12 @@
 import type { MealSlot } from '@diet-app/nutrition';
-import type { PortionView } from '../../lib/view-model';
+import { describeMeal, hasContent, type MealView } from '../../lib/view-model';
 import { PortionList } from '../portion-list';
 import styles from './DayCards.module.css';
 
 export interface DayCardsMeal {
   slot: MealSlot;
   label: string;
-  portions: PortionView[];
+  view: MealView;
 }
 
 export interface DayCardsProps {
@@ -26,12 +26,16 @@ export function DayCards({ title, meals, onOpen }: DayCardsProps) {
           <li key={meal.slot}>
             <button
               type="button"
-              className={`${styles.card} ${meal.portions.length === 0 ? styles.empty : ''} ${meal.portions.length > 1 ? styles.split : ''}`}
-              aria-label={`${meal.label}: ${meal.portions.length ? meal.portions.map((p) => p.recipeName).join(', ') : 'aggiungi'}`}
+              className={`${styles.card} ${hasContent(meal.view) ? '' : styles.empty} ${meal.view.portions.length > 1 ? styles.split : ''}`}
+              aria-label={`${meal.label}: ${hasContent(meal.view) ? describeMeal(meal.view) : 'aggiungi'}`}
               onClick={() => onOpen(meal.slot)}
             >
               <span className={styles.slot}>{meal.label}</span>
-              {meal.portions.length > 0 ? <PortionList portions={meal.portions} size="large" /> : <span className={styles.add}>+ Aggiungi un piatto</span>}
+              {hasContent(meal.view) ? (
+                <PortionList portions={meal.view.portions} description={meal.view.description} size="large" />
+              ) : (
+                <span className={styles.add}>+ Aggiungi un piatto</span>
+              )}
             </button>
           </li>
         ))}

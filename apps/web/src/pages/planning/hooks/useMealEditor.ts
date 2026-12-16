@@ -4,7 +4,8 @@ import {
   allowedRecipes,
   availability,
   daysBetween,
-  draftFromPortions,
+  copyToAll,
+  draftFromMeal,
   draftIssues,
   draftToPortions,
   eaters,
@@ -70,7 +71,7 @@ export function useMealEditor(data: AppData, update: (change: (data: AppData) =>
   const open = useCallback(
     (date: IsoDate, slot: MealSlot) => {
       setEditing({ date, slot });
-      setDraft(draftFromPortions(data.meals[date]?.[slot] ?? [], data.participants, slot));
+      setDraft(draftFromMeal(data.meals[date]?.[slot], data.participants, slot));
       setSubmitted(false);
       setPicking(null);
     },
@@ -91,7 +92,7 @@ export function useMealEditor(data: AppData, update: (change: (data: AppData) =>
   const issues = draftIssues(draft, participants, recipes, weekday, slot);
   const change = (next: Partial<MealDraft>) => setDraft({ ...draft, ...next });
   const firstWithRecipe = participants.find((p) => draft.eats[p.id] && draft.perPerson[p.id]);
-  const saved = data.meals[date]?.[slot] ?? [];
+  const saved = data.meals[date]?.[slot];
 
   const editor: MealEditorProps = {
     title: MEAL_SLOT_LABELS[slot],
@@ -101,8 +102,10 @@ export function useMealEditor(data: AppData, update: (change: (data: AppData) =>
       recipeId: draft.shared,
       options: optionsWith(recipes, allowedRecipes(recipes, eaterIds, weekday, slot), draft.shared),
       hint: eaterIds.length ? `Solo le ricette ammesse di ${WEEKDAY_LONG[weekday]} per ${names(participants, eaterIds)}.` : 'Scegli chi mangia questo pasto.',
+      atHome: draft.sharedAtHome,
       error: submitted ? issueText(issues.shared, participants, date, slot) : undefined,
     },
+    description: draft.description,
     people: participants.map((p) => ({
       id: p.id,
       name: p.name,
@@ -110,21 +113,24 @@ export function useMealEditor(data: AppData, update: (change: (data: AppData) =>
       eats: Boolean(draft.eats[p.id]),
       recipeId: draft.perPerson[p.id] ?? null,
       options: optionsWith(recipes, allowedRecipes(recipes, [p.id], weekday, slot), draft.perPerson[p.id] ?? null),
+      atHome: draft.atHome[p.id] === true,
       error: submitted ? issueText(issues.perPerson[p.id], participants, date, slot, p.name) : undefined,
     })),
     copyFrom: firstWithRecipe && eaterIds.length > 1 ? { id: firstWithRecipe.id, name: firstWithRecipe.name } : undefined,
-    canClear: saved.length > 0,
+    canClear: saved !== undefined,
     onModeChange: (mode) => setDraft(switchMode(draft, mode, participants)),
     onToggleEats: (id) => change({ eats: { ...draft.eats, [id]: !draft.eats[id] } }),
     onPickShared: (recipeId) => change({ shared: recipeId }),
     onPickPerson: (id, recipeId) => change({ perPerson: { ...draft.perPerson, [id]: recipeId } }),
+    onSharedAtHomeChange: (atHome) => change({ sharedAtHome: atHome }),
+    onPersonAtHomeChange: (id, atHome) => change({ atHome: { ...draft.atHome, [id]: atHome } }),
+    onDescriptionChange: (description) => change({ description }),
     onBrowse: (participantId) => {
       setQuery('');
       setPicking({ participantId });
     },
     onCopyToAll: () => {
-      const recipeId = firstWithRecipe ? (draft.perPerson[firstWithRecipe.id] ?? null) : null;
-      setDraft({ ...switchMode(draft, 'shared', participants), shared: recipeId });
+      if (firstWithRecipe) setDraft(copyToAll(draft, firstWithRecipe.id));
     },
     onClear: () => {
       update((d) => setMeal(d, date, slot, []));
@@ -133,7 +139,7 @@ export function useMealEditor(data: AppData, update: (change: (data: AppData) =>
     onSave: () => {
       setSubmitted(true);
       if (hasIssues(issues)) return;
-      update((d) => setMeal(d, date, slot, draftToPortions(draft, participants)));
+      update((d) => setMeal(d, date, slot, draftToPortions(draft, participants), draft.description));
       close();
     },
     onClose: close,
