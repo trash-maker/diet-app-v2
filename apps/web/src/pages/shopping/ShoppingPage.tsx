@@ -93,10 +93,10 @@ export function ShoppingPage() {
     setRemoved(null);
   };
 
-  const addButton = (
-    <button type="button" className="btn" onClick={form.start}>
-      <span aria-hidden="true">+</span> Aggiungi un prodotto
-    </button>
+  const plus = (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
   );
 
   return (
@@ -121,7 +121,9 @@ export function ShoppingPage() {
               <Link to={routes.planning + week.search} className="btn btnPrimary">
                 Pianifica la settimana
               </Link>
-              {addButton}
+              <button type="button" className="btn" onClick={form.start}>
+                {plus} Aggiungi un prodotto
+              </button>
             </>
           }
         >
@@ -138,7 +140,9 @@ export function ShoppingPage() {
               onReset={() => update((d) => clearChecked(d, week.weekStart))}
             />
           )}
-          <div className={styles.actions}>{addButton}</div>
+          <button type="button" className={styles.add} onClick={form.start}>
+            {plus} Aggiungi un prodotto
+          </button>
           {atHome.length > 0 && <AtHomeList items={atHome} />}
           {total === 0 ? (
             <p className={styles.done}>Niente da comprare: i piatti di questa settimana sono già in casa.</p>

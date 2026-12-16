@@ -6,11 +6,24 @@
   gap: 16px;
 }
 
-.actions {
+/* Tratteggiato: un posto dove aggiungere, non un comando qualsiasi. */
+.add {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  border: 1px dashed var(--color-primary);
+  border-radius: 12px;
+  background: var(--color-elevated);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
+
+.add:hover { background: var(--color-primary-soft); }
 
 .groups {
   columns: 3 300px;
