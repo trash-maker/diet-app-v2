@@ -64,7 +64,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.tag.outputs.exists == 'false'
         with:
           ref: ${{ steps.tag.outputs.ref }}
