@@ -1,0 +1,10 @@
+# Fine riga LF ovunque: gli hook husky (script sh) devono funzionare anche su Windows.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.mp4 binary
+*.ico binary
+*.woff2 binary

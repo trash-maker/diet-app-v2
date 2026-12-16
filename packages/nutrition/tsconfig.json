@@ -1,0 +1,4 @@
+{
+  "extends": "@diet-app/tsconfig/base.json",
+  "include": ["src"]
+}

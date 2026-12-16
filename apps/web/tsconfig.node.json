@@ -1,0 +1,5 @@
+{
+  "extends": "@diet-app/tsconfig/base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["vite.config.ts"]
+}

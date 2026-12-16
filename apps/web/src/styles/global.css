@@ -1,0 +1,52 @@
+:root {
+  /* Chiaro o scuro secondo il sistema; data-theme su <html> forza una scelta. */
+  color-scheme: light dark;
+
+  /* Palette: ogni colore ha il suo equivalente scuro. Aggiungi solo i toni che usi. */
+  --slate-50: light-dark(#f8fafc, #0b1222);
+  --slate-200: light-dark(#e2e8f0, #334155);
+  --slate-600: light-dark(#475569, #a8b4c6);
+  --slate-900: light-dark(#0f172a, #f1f5f9);
+  --red-700: light-dark(#b91c1c, #fca5a5);
+  --green-700: light-dark(#15803d, #4ade80);
+
+  /* Token semantici: i componenti usano prima questi. */
+  --color-primary: light-dark(#16a34a, #22c55e);
+  --color-on-primary: #ffffff; /* testo sopra il colore primario, uguale nei due temi */
+  --color-text: var(--slate-900);
+  --color-muted: var(--slate-600);
+  --color-bg: light-dark(#ffffff, #0f172a);
+  --color-surface: var(--slate-50);
+  --color-elevated: light-dark(#ffffff, #111c31);
+  --color-border: var(--slate-200);
+  --color-success: var(--green-700);
+  --color-error: var(--red-700);
+  --radius: 12px;
+  --max-width: 1120px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Classi di base condivise: poche, e solo per ciò che è identico ovunque. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
