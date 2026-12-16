@@ -3,6 +3,10 @@ name: CI
 on:
   push:
   pull_request:
+  # macOS gira solo qui: una volta a settimana (lunedì, 03:17 UTC) e a mano da Actions.
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
 
 # Un nuovo push sullo stesso branch (o PR) annulla il run precedente ancora in corso; su main ogni
 # commit conserva il suo run.
@@ -32,12 +36,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows e macOS (le macchine macOS gratuite sono poche e a volte restano a lungo in coda)
-        # girano solo su main e sulle pull request; sugli altri branch basta Ubuntu.
-        os: ${{ fromJSON((github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+        # - settimanale e manuale: solo macOS. Le macchine macOS gratuite sono poche: in coda potevano
+        #   restare oltre il limite di tempo e far fallire le PR, anche se il build dura meno di un minuto;
+        # - pull request e main: Ubuntu e Windows;
+        # - altri branch: solo Ubuntu.
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["macos-latest"]' || (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
-    # Conta solo il tempo di esecuzione, non l'attesa in coda.
-    timeout-minutes: 15
+    # Il limite comprende anche l'attesa della macchina: a macOS si lascia più margine.
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 60 || 15 }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
