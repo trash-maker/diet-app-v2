@@ -8,7 +8,7 @@ import { HowItWorks } from './components/how-it-works';
 import { MealsStrip } from './components/meals-strip';
 import { SiteFooter } from './components/site-footer';
 import { SiteHeader } from './components/site-header';
-import { FEATURES, SECTION_IDS, STEPS } from './lib/content';
+import { COPYRIGHT, FEATURES, REPO_URL, SECTION_IDS, STEPS } from './lib/content';
 import { weekIllustrationTones } from './lib/week-illustration';
 
 const NAV_LINKS = [
@@ -36,7 +36,7 @@ export function HomePage() {
         <HowItWorks id={SECTION_IDS.howItWorks} steps={STEPS} />
         <CtaBanner to={routes.planning} />
       </main>
-      <SiteFooter />
+      <SiteFooter copyright={COPYRIGHT} repoUrl={REPO_URL} />
     </>
   );
 }

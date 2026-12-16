@@ -3,9 +3,41 @@
 }
 
 .inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 24px 20px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
+}
+
+.star {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.starLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.starLink svg { fill: var(--color-star); }
+
+.starLink:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
 }

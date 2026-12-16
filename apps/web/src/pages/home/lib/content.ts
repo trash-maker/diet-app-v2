@@ -56,3 +56,7 @@ export const STEPS: readonly Step[] = [
   { title: 'Pianifica la settimana', text: 'Assegna una ricetta a ogni pasto di ogni giorno.' },
   { title: 'Fai la spesa', text: 'Apri la lista calcolata e depenna ciò che metti nel carrello.' },
 ];
+
+/** Repository del progetto, per l'invito a mettere una stella. */
+export const REPO_URL = 'https://github.com/trash-maker/diet-app-v2';
+export const COPYRIGHT = '2026 trash-maker';
