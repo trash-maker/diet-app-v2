@@ -1,4 +1,5 @@
-.wrap { overflow-x: auto; }
+/* position: il testo nascosto dei badge resta dentro lo scorrimento e non allarga la pagina. */
+.wrap { position: relative; overflow-x: auto; }
 
 .table {
   width: 100%;

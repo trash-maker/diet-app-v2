@@ -18,6 +18,7 @@ import { DayStrip } from './components/day-strip';
 import { MealEditor } from './components/meal-editor';
 import { PersonFilter } from './components/person-filter';
 import { RecipePicker } from './components/recipe-picker';
+import { WeekAgenda } from './components/week-agenda';
 import { WeekGrid } from './components/week-grid';
 import { useMealEditor } from './hooks/useMealEditor';
 import { daySegments, makeLookup, portionViews } from './lib/view-model';
@@ -85,6 +86,21 @@ export function PlanningPage({ view }: PlanningPageProps) {
           Servono almeno una persona e una ricetta. {empty && 'Oppure parti dai dati d’esempio: tre persone, tredici ricette e la settimana corrente già pianificata.'}
         </p>
       </EmptyState>
+    );
+  } else if (narrow && view === 'week') {
+    content = (
+      <>
+        <PersonFilter participants={data.participants} value={filter} onChange={setPersonId} />
+        <WeekAgenda
+          days={dates.map((date) => ({
+            date,
+            title: `${formatWeekday(date)} ${dayOfMonth(date)}`,
+            isToday: date === week.today,
+            meals: SLOTS.map(({ slot, label }) => ({ slot, label, portions: portionViews(data.meals[date], slot, lookup, filter) })),
+          }))}
+          onOpen={open}
+        />
+      </>
     );
   } else if (narrow) {
     content = (

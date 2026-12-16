@@ -31,6 +31,7 @@
 }
 
 @media (max-width: 640px) {
-  .header { justify-content: space-between; }
+  /* Tutta la riga: frecce ai bordi e titolo al centro. */
+  .header { flex: 1 1 100%; justify-content: space-between; }
   .text { align-items: center; text-align: center; }
 }
