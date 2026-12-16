@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DataProvider, SessionGate } from '@/data';
 import { HomePage } from '@/pages/home/HomePage';
 import { LoginPage } from '@/pages/login/LoginPage';
+import { PwaUpdate } from '@/pwa';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { ParticipantsPage } from '@/pages/participants/ParticipantsPage';
 import { PlanningPage } from '@/pages/planning/PlanningPage';
@@ -29,6 +30,7 @@ export function App() {
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        <PwaUpdate />
       </BrowserRouter>
     </DataProvider>
   );

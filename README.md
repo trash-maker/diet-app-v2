@@ -21,6 +21,7 @@ Richiede Node.js 20.19 o successivo.
 .
 ├── apps/
 │   └── web/                     # webapp React (Vite)
+│       ├── public/icons/        # icone della PWA (anche maskable e Apple)
 │       └── src/
 │           ├── main.tsx         # monta <App />, importa styles/global.css
 │           ├── App.tsx          # solo routing
@@ -29,6 +30,7 @@ Richiede Node.js 20.19 o successivo.
 │           ├── theme/           # tema chiaro/scuro (hook + persistenza)
 │           ├── data/            # modalità (demo/account), sorgenti dati e hook useAppData
 │           │   └── cloud/       # Supabase: accesso, sorgente sincronizzata, adattatore REST
+│           ├── pwa/             # service worker: avviso di nuova versione e di uso offline
 │           ├── lib/             # funzioni pure condivise (date in italiano, schede delle viste)
 │           ├── hooks/           # hook condivisi da più pagine
 │           ├── components/      # componenti dumb condivisi
@@ -63,6 +65,7 @@ Senza una modalità scelta, le pagine dell'app rimandano alla landing.
 | `diet-app:demo:data` | dati della demo: un unico JSON con `version: 1` |
 | `diet-app:theme` | tema chiaro o scuro, se scelto |
 | `diet-app:cloud:<utente>` | account: copia locale delle righe, coda delle modifiche da inviare, revisioni scaricate |
+| `diet-app:demo-import:<utente>` | `dismissed` se l'utente ha rifiutato di portare la demo nell'account |
 | `sb-<progetto>-auth-token` | account: sessione di Supabase |
 
 I dati salvati sotto la vecchia chiave `diet-app:data` vengono spostati nella demo al primo avvio.
@@ -80,6 +83,19 @@ Poi si scaricano solo le righe con revisione (`rev`) più alta dell'ultima vista
 tutto. Le cancellazioni sono righe con `deleted = true`. In caso di conflitto vince l'ultima scrittura
 arrivata al database, riga per riga; una modifica locale ancora in coda non viene sovrascritta.
 Uscendo dall'account si cancella la copia locale (con un avviso se ci sono modifiche non inviate).
+
+**Dalla demo all'account.** Se sul dispositivo c'è una demo con dei dati, dopo il primo accesso (e la
+prima sincronizzazione riuscita) l'app propone di aggiungerli all'account. `mergeAppData` li unisce senza
+toccare nulla di esistente: persone e ricette entrano con nuovi id, i pasti solo nei momenti ancora
+vuoti. Accettando, la demo si svuota; rifiutando, l'invito non torna più per quell'utente.
+
+### App installabile e offline
+
+La webapp è una PWA (`vite-plugin-pwa`): si installa dal browser ("Aggiungi a schermata Home") e si
+apre su Pianificazione. Il service worker tiene in cache l'app (HTML, JS, CSS, icone, caratteri
+latini), così si riapre anche senza rete; i dati arrivano da `localStorage` e, per l'account, si
+sincronizzano al ritorno online. Quando esce una nuova versione compare l'avviso "Aggiorna": la
+pagina si ricarica solo se l'utente lo chiede.
 
 ### Configurare Supabase
 
