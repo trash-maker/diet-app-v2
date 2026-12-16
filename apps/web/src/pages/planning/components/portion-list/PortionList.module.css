@@ -1,0 +1,43 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item { display: flex; }
+
+.name { min-width: 0; }
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.compact { gap: 8px; }
+
+.compact .item {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compact .name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.large { gap: 6px; }
+
+.large .item {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.large .name {
+  font-size: 17px;
+  font-weight: 600;
+}

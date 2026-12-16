@@ -1,0 +1,18 @@
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sm { width: 20px; height: 20px; font-size: 11px; }
+.md { width: 30px; height: 30px; font-size: 14px; }
+.lg { width: 46px; height: 46px; font-size: 19px; }
+
+.green { background: var(--tone-green-bg); color: var(--tone-green-fg); }
+.blue { background: var(--tone-blue-bg); color: var(--tone-blue-fg); }
+.amber { background: var(--tone-amber-bg); color: var(--tone-amber-fg); }
+.pink { background: var(--tone-pink-bg); color: var(--tone-pink-fg); }
+.violet { background: var(--tone-violet-bg); color: var(--tone-violet-fg); }

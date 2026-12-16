@@ -2,4 +2,16 @@
 export const routes = {
   home: '/',
   planning: '/pianificazione',
+  planningDay: '/pianificazione/giorno',
+  shopping: '/spesa',
+  recipes: '/ricette',
+  recipeNew: '/ricette/nuova',
+  recipeEdit: '/ricette/:id/modifica',
+  participants: '/partecipanti',
 } as const;
+
+/** Percorso della modifica di una ricetta. */
+export const recipeEditPath = (id: string) => routes.recipeEdit.replace(':id', encodeURIComponent(id));
+
+/** Percorso della pagina ricette con una ricetta aperta. */
+export const recipePath = (id: string) => `${routes.recipes}?ricetta=${encodeURIComponent(id)}`;

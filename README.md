@@ -27,17 +27,36 @@ Richiede Node.js 20.19 o successivo.
 │           ├── routes.ts        # percorsi delle pagine
 │           ├── styles/global.css# token colore chiaro/scuro con light-dark()
 │           ├── theme/           # tema chiaro/scuro (hook + persistenza)
+│           ├── data/            # archivio dei dati in localStorage + hook useAppData
+│           ├── lib/             # funzioni pure condivise (date in italiano, schede delle viste)
 │           ├── hooks/           # hook condivisi da più pagine
 │           ├── components/      # componenti dumb condivisi
 │           └── pages/<pagina>/  # <Nome>Page.tsx + components/, hooks/, lib/ della pagina
 ├── packages/
 │   ├── tsconfig/                # configurazioni TypeScript condivise
-│   └── nutrition/               # logica di dominio in TypeScript puro + test
+│   └── nutrition/               # dominio in TypeScript puro + test: partecipanti, ricette,
+│                                # pasti per persona, lista della spesa, lettura dei dati salvati
 └── .github/workflows/
     ├── ci.yml                   # typecheck, test, build e commitlint
     ├── release.yml              # release GitHub al push di un tag vX.Y.Z
     └── deploy.yml               # pubblicazione su GitHub Pages
 ```
+
+## Dati
+
+Per ora i dati restano nel browser: `localStorage`, chiave `diet-app:data`, un unico JSON con
+`version: 1`. Il modello è in `packages/nutrition/src/planner.ts`:
+
+- **partecipanti** con colore e pasti abituali;
+- **ricette** con pasti in cui si servono, ingredienti per porzione (quantità, unità, reparto) e,
+  per ogni persona, i giorni in cui la ricetta *non* è ammessa;
+- **pasti**, per data e momento della giornata: un elenco di piatti, ognuno una ricetta più le persone
+  che la mangiano (un solo piatto = stesso piatto per tutti);
+- **prodotti presi** della lista della spesa, per lunedì della settimana.
+
+Le pagine cambiano i dati solo con le funzioni pure del pacchetto (`setMeal`, `saveRecipe`,
+`removeParticipant`…) passate a `update` di `useAppData`; `parseAppData` scarta ciò che non riconosce
+quando rilegge i dati salvati. Più schede aperte restano allineate tramite l'evento `storage`.
 
 ## Regole
 

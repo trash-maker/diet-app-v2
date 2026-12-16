@@ -1,0 +1,48 @@
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title { font-size: 20px; }
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-elevated);
+  text-align: left;
+}
+
+.slot {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.add { color: var(--color-muted); }
+
+.split {
+  border-color: var(--color-split-border);
+  background: var(--color-split);
+}

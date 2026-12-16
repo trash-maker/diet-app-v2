@@ -1,0 +1,25 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.groups {
+  columns: 3 300px;
+  column-gap: 16px;
+  margin-bottom: -16px;
+}
+
+.done {
+  padding: 24px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.note {
+  font-size: 13px;
+  color: var(--color-muted);
+}

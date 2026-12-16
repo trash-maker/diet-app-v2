@@ -1,0 +1,68 @@
+.wrap { overflow-x: auto; }
+
+.table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.corner,
+.day {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--color-muted);
+}
+
+.corner { width: 112px; padding-left: 14px; }
+
+.today { color: var(--color-primary); }
+
+.todayCell,
+.day.today { background: var(--color-primary-soft); }
+
+.slot {
+  padding: 10px 8px 10px 14px;
+  vertical-align: top;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cell {
+  padding: 4px;
+  vertical-align: top;
+}
+
+tr:not(:last-child) > .cell,
+tr:not(:last-child) > .slot { border-bottom: 1px solid var(--color-border); }
+
+.meal {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-elevated);
+  text-align: left;
+}
+
+.meal:hover { border-color: var(--color-primary-border); }
+
+.empty {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.split {
+  border-color: var(--color-split-border);
+  background: var(--color-split);
+}

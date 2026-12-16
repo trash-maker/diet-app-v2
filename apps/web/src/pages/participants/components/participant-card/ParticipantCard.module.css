@@ -1,0 +1,27 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.name { font-size: 18px; }
+
+.summary,
+.meals {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.label { font-weight: 600; }

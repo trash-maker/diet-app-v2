@@ -1,12 +1,38 @@
-.page {
+.toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 32px 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.lead {
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--color-split-border);
+  border-radius: 5px;
+  background: var(--color-split);
+}
+
+.dayTitle { font-size: 20px; }
+
+.note {
+  font-size: 13px;
   color: var(--color-muted);
 }
