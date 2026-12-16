@@ -97,6 +97,27 @@ describe('lista della spesa', () => {
     expect(groups[0]?.items[0]?.quantity).toBeNull();
   });
 
+  it('arrotonda per eccesso i pezzi, solo sul totale della settimana', () => {
+    const pancake = recipe('pancake', 'Pancake', {
+      slots: ['breakfast'],
+      ingredients: [
+        { name: 'Banana', quantity: 0.5, unit: 'pz', aisle: 'produce' },
+        { name: 'Uova', quantity: 1, unit: 'pz', aisle: 'dairy' },
+        { name: 'Farina', quantity: 12.5, unit: 'g', aisle: 'pantry' },
+      ],
+    });
+    let data: AppData = { ...base(), recipes: [pancake] };
+    data = setMeal(data, '2026-12-14', 'breakfast', [{ recipeId: 'pancake', participantIds: ['anna', 'marco', 'luca'] }]);
+    data = setMeal(data, '2026-12-15', 'breakfast', [{ recipeId: 'pancake', participantIds: ['anna', 'marco'] }]);
+    const items = buildShoppingList(data.meals, ['2026-12-14', '2026-12-15'], data.recipes).flatMap((g) => g.items);
+    const quantity = (name: string) => items.find((item) => item.name === name)?.quantity;
+    // 0,5 × 5 porzioni = 2,5 → 3 banane: si somma prima, poi si arrotonda.
+    expect(quantity('Banana')).toBe(3);
+    expect(quantity('Uova')).toBe(5);
+    // Le altre unità restano esatte.
+    expect(quantity('Farina')).toBe(62.5);
+  });
+
   it('formatta le quantità', () => {
     expect(formatQuantity(1500, 'g')).toBe('1,5 kg');
     expect(formatQuantity(250, 'ml')).toBe('250 ml');
