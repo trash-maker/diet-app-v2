@@ -4,6 +4,7 @@ import { HomePage } from '@/pages/home/HomePage';
 import { FamilyPage } from '@/pages/family/FamilyPage';
 import { JoinPage } from '@/pages/join/JoinPage';
 import { LoginPage } from '@/pages/login/LoginPage';
+import { PwaUpdate } from '@/pwa';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { ParticipantsPage } from '@/pages/participants/ParticipantsPage';
 import { PasswordPage } from '@/pages/password/PasswordPage';
@@ -35,6 +36,7 @@ export function App() {
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        <PwaUpdate />
       </BrowserRouter>
     </DataProvider>
   );
