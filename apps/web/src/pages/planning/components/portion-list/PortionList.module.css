@@ -69,7 +69,7 @@
 
 .large .description { font-size: 14px; }
 
-.row .list { gap: 4px; }
+.row .list { gap: 8px; }
 
 .row .item {
   align-items: center;
