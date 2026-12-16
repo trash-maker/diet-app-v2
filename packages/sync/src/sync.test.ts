@@ -102,7 +102,7 @@ describe('motore di sincronizzazione', () => {
     open();
     await running;
     // Il pranzo con il salmone non è stato inviato: è ancora in coda e non viene sovrascritto dal vecchio.
-    expect(engine.getData().meals['2026-12-14']?.lunch).toEqual([{ recipeId: 'salmone', participantIds: ['anna'] }]);
+    expect(engine.getData().meals['2026-12-14']?.lunch).toEqual({ portions: [{ recipeId: 'salmone', participantIds: ['anna'] }] });
     remote.gate = null;
     await engine.sync();
     expect(engine.getPendingCount()).toBe(0);
@@ -124,8 +124,8 @@ describe('motore di sincronizzazione', () => {
     await a.sync();
     expect(a.getData()).toEqual(b.getData());
     expect(a.getData().meals['2026-12-14']).toEqual({
-      lunch: [{ recipeId: 'pasta', participantIds: ['marco'] }],
-      dinner: [{ recipeId: 'pasta', participantIds: ['anna'] }],
+      lunch: { portions: [{ recipeId: 'pasta', participantIds: ['marco'] }] },
+      dinner: { portions: [{ recipeId: 'pasta', participantIds: ['anna'] }] },
     });
   });
 
@@ -162,5 +162,24 @@ describe('motore di sincronizzazione', () => {
     const b = new SyncEngine({ remote, save: () => true, pageSize: 2 });
     await b.sync();
     expect(b.getData()).toEqual(a.getData());
+  });
+
+  it('descrizione e piatti già in casa viaggiano con il pasto', async () => {
+    const remote = new MemoryRemote();
+    const a = device(remote).engine;
+    a.update(sample);
+    a.update((d) => setMeal(setMeal(d, '2026-12-15', 'dinner', [], 'Cena fuori'), '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'], atHome: true }], 'Avanzo'));
+    await a.sync();
+    const row = [...remote.tables.meals.values()].find((r) => r.row.date === '2026-12-15')?.row;
+    expect(row).toMatchObject({ portions: [], description: 'Cena fuori' });
+    const b = device(remote).engine;
+    await b.sync();
+    expect(b.getData().meals['2026-12-14']?.lunch).toEqual({ portions: [{ recipeId: 'pasta', participantIds: ['anna'], atHome: true }], description: 'Avanzo' });
+    expect(b.getData().meals['2026-12-15']?.dinner).toEqual({ portions: [], description: 'Cena fuori' });
+    // Togliere la descrizione la toglie anche sull'altro dispositivo.
+    a.update((d) => setMeal(d, '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'], atHome: true }]));
+    await a.sync();
+    await b.sync();
+    expect(b.getData().meals['2026-12-14']?.lunch).toEqual({ portions: [{ recipeId: 'pasta', participantIds: ['anna'], atHome: true }] });
   });
 });

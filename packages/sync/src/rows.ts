@@ -42,8 +42,9 @@ export function toRows(data: AppData): RowSet {
   const meals: Record<string, Row> = {};
   for (const [date, day] of Object.entries(data.meals)) {
     for (const slot of MEAL_SLOTS) {
-      const portions = day[slot];
-      if (portions && portions.length > 0) meals[`${date}|${slot}`] = { date, slot, portions };
+      const meal = day[slot];
+      // Un pasto può avere solo la descrizione; `null` tiene la colonna sempre presente.
+      if (meal) meals[`${date}|${slot}`] = { date, slot, portions: meal.portions, description: meal.description ?? null };
     }
   }
 
@@ -72,7 +73,7 @@ export function fromRows(rows: RowSet): AppData {
   const meals: Record<string, Record<string, unknown>> = {};
   for (const row of Object.values(rows.meals)) {
     const date = String(row.date);
-    (meals[date] ??= {})[String(row.slot)] = row.portions;
+    (meals[date] ??= {})[String(row.slot)] = { portions: row.portions, description: typeof row.description === 'string' ? row.description : '' };
   }
 
   const checked: Record<string, string[]> = {};

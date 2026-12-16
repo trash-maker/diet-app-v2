@@ -83,7 +83,7 @@ Uscendo dall'account si cancella la copia locale (con un avviso se ci sono modif
 ### Configurare Supabase
 
 1. Crea un progetto su [supabase.com](https://supabase.com) ed esegui
-   `supabase/migrations/20261217000000_init.sql` (SQL Editor, oppure `supabase db push` con la CLI).
+   in ordine i file di `supabase/migrations/` (SQL Editor, oppure `supabase db push` con la CLI).
    Tutto finisce nello schema dedicato `diet_app`, separato da `public` e da altre app sullo stesso progetto.
 2. In **Project Settings → Data API → Exposed schemas** aggiungi `diet_app`: senza, le API rispondono
    che lo schema non esiste.
