@@ -1,0 +1,180 @@
+import { MEAL_SLOTS, type MealSlot } from './meals';
+import { AISLES, TONES, UNITS, type AppData, type DayMeals, type Ingredient, type Participant, type Portion, type Recipe } from './planner';
+import { WEEKDAYS, isIsoDate, type IsoDate, type Weekday } from './week';
+
+export function emptyAppData(): AppData {
+  return { version: 1, participants: [], recipes: [], meals: {}, checked: {} };
+}
+
+// --- Lettura di dati salvati: scarta ciò che non riconosce invece di fallire. ---
+
+type Json = Record<string, unknown>;
+const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isString = (value: unknown): value is string => typeof value === 'string';
+const oneOf = <T extends string>(list: readonly T[], value: unknown): value is T => list.includes(value as T);
+const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter(isString) : []);
+const slots = (value: unknown): MealSlot[] => (Array.isArray(value) ? MEAL_SLOTS.filter((slot) => value.includes(slot)) : []);
+const weekdays = (value: unknown): Weekday[] => (Array.isArray(value) ? WEEKDAYS.filter((day) => value.includes(day)) : []);
+
+function parseParticipant(value: unknown): Participant | null {
+  if (!isObject(value) || !isString(value.id) || !isString(value.name)) return null;
+  return { id: value.id, name: value.name, tone: oneOf(TONES, value.tone) ? value.tone : 'green', usualSlots: slots(value.usualSlots) };
+}
+
+function parseIngredient(value: unknown): Ingredient | null {
+  if (!isObject(value) || !isString(value.name)) return null;
+  const unit = oneOf(UNITS, value.unit) ? value.unit : 'g';
+  const quantity = typeof value.quantity === 'number' && Number.isFinite(value.quantity) && unit !== 'qb' ? value.quantity : null;
+  return { name: value.name, quantity, unit, aisle: oneOf(AISLES, value.aisle) ? value.aisle : 'pantry' };
+}
+
+function parseRecipe(value: unknown): Recipe | null {
+  if (!isObject(value) || !isString(value.id) || !isString(value.name)) return null;
+  const excludedDays: Record<string, Weekday[]> = {};
+  if (isObject(value.excludedDays)) {
+    for (const [id, days] of Object.entries(value.excludedDays)) {
+      const list = weekdays(days);
+      if (list.length > 0) excludedDays[id] = list;
+    }
+  }
+  return {
+    id: value.id,
+    name: value.name,
+    slots: slots(value.slots),
+    ingredients: Array.isArray(value.ingredients) ? value.ingredients.map(parseIngredient).filter((i): i is Ingredient => i !== null) : [],
+    notes: isString(value.notes) ? value.notes : '',
+    excludedDays,
+  };
+}
+
+function parseDay(value: unknown): DayMeals {
+  const day: DayMeals = {};
+  if (!isObject(value)) return day;
+  for (const slot of MEAL_SLOTS) {
+    const list = value[slot];
+    if (!Array.isArray(list)) continue;
+    const portions = list
+      .filter(isObject)
+      .filter((p) => isString(p.recipeId))
+      .map((p) => ({ recipeId: p.recipeId as string, participantIds: strings(p.participantIds) }))
+      .filter((p) => p.participantIds.length > 0);
+    if (portions.length > 0) day[slot] = portions;
+  }
+  return day;
+}
+
+/** Dati dell'app da un valore letto (es. JSON salvato); `null` se non sono dati di questa app. */
+export function parseAppData(raw: unknown): AppData | null {
+  if (!isObject(raw) || raw.version !== 1) return null;
+  const data = emptyAppData();
+  if (Array.isArray(raw.participants)) data.participants = raw.participants.map(parseParticipant).filter((p): p is Participant => p !== null);
+  if (Array.isArray(raw.recipes)) data.recipes = raw.recipes.map(parseRecipe).filter((r): r is Recipe => r !== null);
+  if (isObject(raw.meals)) {
+    for (const [date, day] of Object.entries(raw.meals)) {
+      const parsed = parseDay(day);
+      if (isIsoDate(date) && Object.keys(parsed).length > 0) data.meals[date] = parsed;
+    }
+  }
+  if (isObject(raw.checked)) {
+    for (const [week, keys] of Object.entries(raw.checked)) {
+      if (isIsoDate(week)) data.checked[week] = strings(keys);
+    }
+  }
+  return data;
+}
+
+// --- Modifiche: ogni funzione restituisce dati nuovi e lascia intatti quelli ricevuti. ---
+
+/** Sostituisce i piatti di un pasto; senza piatti il pasto torna vuoto. */
+export function setMeal(data: AppData, date: IsoDate, slot: MealSlot, portions: readonly Portion[]): AppData {
+  const day: DayMeals = { ...data.meals[date] };
+  const kept = portions.filter((p) => p.participantIds.length > 0);
+  if (kept.length > 0) day[slot] = kept.map((p) => ({ recipeId: p.recipeId, participantIds: [...p.participantIds] }));
+  else delete day[slot];
+  const meals = { ...data.meals };
+  if (Object.keys(day).length > 0) meals[date] = day;
+  else delete meals[date];
+  return { ...data, meals };
+}
+
+/** Da chi copiare le ricette ammesse di una persona nuova. */
+export type AllowedRecipesSource = { kind: 'all' } | { kind: 'none' } | { kind: 'copy'; participantId: string };
+
+export function addParticipant(data: AppData, participant: Participant, source: AllowedRecipesSource): AppData {
+  const recipes = data.recipes.map((recipe) => {
+    const excludedDays = { ...recipe.excludedDays };
+    if (source.kind === 'none') excludedDays[participant.id] = [...WEEKDAYS];
+    if (source.kind === 'copy') {
+      const copied = recipe.excludedDays[source.participantId];
+      if (copied) excludedDays[participant.id] = [...copied];
+    }
+    return { ...recipe, excludedDays };
+  });
+  return { ...data, participants: [...data.participants, participant], recipes };
+}
+
+export function updateParticipant(data: AppData, participant: Participant): AppData {
+  return { ...data, participants: data.participants.map((p) => (p.id === participant.id ? participant : p)) };
+}
+
+/** Rimuove una persona, i suoi giorni ammessi e i suoi posti nei pasti. */
+export function removeParticipant(data: AppData, participantId: string): AppData {
+  const recipes = data.recipes.map((recipe) => {
+    const excludedDays = { ...recipe.excludedDays };
+    delete excludedDays[participantId];
+    return { ...recipe, excludedDays };
+  });
+  const without = { ...data, participants: data.participants.filter((p) => p.id !== participantId), recipes };
+  return mapPortions(without, (p) => ({ ...p, participantIds: p.participantIds.filter((id) => id !== participantId) }));
+}
+
+/** Aggiunge la ricetta o sostituisce quella con lo stesso id. */
+export function saveRecipe(data: AppData, recipe: Recipe): AppData {
+  const exists = data.recipes.some((r) => r.id === recipe.id);
+  return { ...data, recipes: exists ? data.recipes.map((r) => (r.id === recipe.id ? recipe : r)) : [...data.recipes, recipe] };
+}
+
+/** Rimuove la ricetta e i piatti pianificati con essa. */
+export function removeRecipe(data: AppData, recipeId: string): AppData {
+  const without = { ...data, recipes: data.recipes.filter((r) => r.id !== recipeId) };
+  return mapPortions(without, (p) => (p.recipeId === recipeId ? null : p));
+}
+
+/** Segna o toglie un prodotto preso nella lista della spesa di una settimana. */
+export function toggleChecked(data: AppData, weekStart: IsoDate, key: string): AppData {
+  const current = data.checked[weekStart] ?? [];
+  const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
+  const checked = { ...data.checked };
+  if (next.length > 0) checked[weekStart] = next;
+  else delete checked[weekStart];
+  return { ...data, checked };
+}
+
+export function clearChecked(data: AppData, weekStart: IsoDate): AppData {
+  const checked = { ...data.checked };
+  delete checked[weekStart];
+  return { ...data, checked };
+}
+
+function mapPortions(data: AppData, map: (portion: Portion) => Portion | null): AppData {
+  let result = data;
+  for (const [date, day] of Object.entries(data.meals)) {
+    for (const slot of MEAL_SLOTS) {
+      const portions = day[slot];
+      if (!portions) continue;
+      const next = portions.map(map).filter((p): p is Portion => p !== null && p.participantIds.length > 0);
+      result = setMeal(result, date, slot, next);
+    }
+  }
+  return result;
+}
+
+/** Ultimo giorno prima di `before` in cui la ricetta è stata pianificata, o `null`. */
+export function lastServedBefore(meals: Readonly<Record<IsoDate, DayMeals>>, recipeId: string, before: IsoDate): IsoDate | null {
+  let last: IsoDate | null = null;
+  for (const [date, day] of Object.entries(meals)) {
+    if (date >= before || (last !== null && date <= last)) continue;
+    if (MEAL_SLOTS.some((slot) => day[slot]?.some((p) => p.recipeId === recipeId))) last = date;
+  }
+  return last;
+}

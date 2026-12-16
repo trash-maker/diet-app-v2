@@ -1,0 +1,63 @@
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tones {
+  display: flex;
+  gap: 10px;
+}
+
+.tone {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.tone[aria-checked='true'] { border: 3px solid currentColor; }
+
+.green { background: var(--tone-green-bg); color: var(--tone-green-fg); }
+.blue { background: var(--tone-blue-bg); color: var(--tone-blue-fg); }
+.amber { background: var(--tone-amber-bg); color: var(--tone-amber-fg); }
+.pink { background: var(--tone-pink-bg); color: var(--tone-pink-fg); }
+.violet { background: var(--tone-violet-bg); color: var(--tone-violet-fg); }
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 12px;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-error-border);
+  border-radius: 12px;
+  background: var(--color-error-soft);
+  font-size: 14px;
+}

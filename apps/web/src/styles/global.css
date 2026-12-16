@@ -4,15 +4,26 @@
 
   /* Palette: ogni colore ha il suo equivalente scuro. Aggiungi solo i toni che usi. */
   --slate-50: light-dark(#f8fafc, #0b1222);
+  --slate-100: light-dark(#f1f5f9, #16213a);
   --slate-200: light-dark(#e2e8f0, #334155);
+  --slate-300: light-dark(#cbd5e1, #475569);
   --slate-600: light-dark(#475569, #a8b4c6);
   --slate-900: light-dark(#0f172a, #f1f5f9);
   --red-700: light-dark(#b91c1c, #fca5a5);
+  --green-50: light-dark(#f0fdf4, #0c1f17);
+  --green-100: light-dark(#dcfce7, #123425);
+  --green-200: light-dark(#bbf7d0, #165034);
+  --green-300: light-dark(#86efac, #15803d);
+  --green-400: light-dark(#4ade80, #16a34a);
+  --green-600: light-dark(#16a34a, #4ade80);
   --green-700: light-dark(#15803d, #4ade80);
+  --green-900: light-dark(#14532d, #14532d);
 
   /* Token semantici: i componenti usano prima questi. */
-  --color-primary: light-dark(#16a34a, #22c55e);
-  --color-on-primary: #ffffff; /* testo sopra il colore primario, uguale nei due temi */
+  --color-primary: light-dark(#15803d, #4ade80);
+  --color-on-primary: light-dark(#ffffff, #052e16); /* testo sopra il colore primario */
+  --color-primary-soft: var(--green-50); /* sfondi tenui: apertura, icone */
+  --color-primary-border: var(--green-200);
   --color-text: var(--slate-900);
   --color-muted: var(--slate-600);
   --color-bg: light-dark(#ffffff, #0f172a);
@@ -21,10 +32,38 @@
   --color-border: var(--slate-200);
   --color-success: var(--green-700);
   --color-error: var(--red-700);
+  --color-border-strong: var(--slate-300); /* bordi dei campi */
+  --color-subtle: var(--slate-100); /* sfondo di schede e controlli segmentati */
+  --color-error-soft: light-dark(#fef2f2, #2a1215);
+  --color-error-border: light-dark(#fecaca, #7f1d1d);
+  --color-tag: var(--green-100); /* etichette dei pasti */
+  --color-tag-text: light-dark(#14532d, #bbf7d0);
+  --color-split: light-dark(#f5f3ff, #1e1a33); /* pasti con un piatto diverso per persona */
+  --color-split-border: light-dark(#c4b5fd, #5b4a9e);
+  --color-overlay: rgb(15 23 42 / 55%); /* sfondo dietro le finestre: uguale nei due temi */
+
+  /* Colori delle persone: sfondo e testo dell'iniziale. */
+  --tone-green-bg: light-dark(#dcfce7, #14532d);
+  --tone-green-fg: light-dark(#14532d, #dcfce7);
+  --tone-blue-bg: light-dark(#dbeafe, #1e3a8a);
+  --tone-blue-fg: light-dark(#1e3a8a, #dbeafe);
+  --tone-amber-bg: light-dark(#fef3c7, #78350f);
+  --tone-amber-fg: light-dark(#78350f, #fef3c7);
+  --tone-pink-bg: light-dark(#fce7f3, #831843);
+  --tone-pink-fg: light-dark(#831843, #fce7f3);
+  --tone-violet-bg: light-dark(#ede9fe, #4c1d95);
+  --tone-violet-fg: light-dark(#4c1d95, #ede9fe);
+
+  --color-banner: var(--green-900); /* riquadro di invito: scuro in entrambi i temi */
+  --color-on-banner: #ffffff;
+  --color-on-banner-muted: #dcfce7;
   --radius: 12px;
   --max-width: 1120px;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk Variable', var(--font-body);
+
+  font-family: var(--font-body);
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-bg);
@@ -36,6 +75,16 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
 h1, h2, h3, p { margin: 0; }
+h1 { font-family: var(--font-display); font-size: clamp(24px, 4vw, 30px); line-height: 1.2; }
+a { color: var(--color-primary); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -49,4 +98,103 @@ h1, h2, h3, p { margin: 0; }
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Pulsanti e campi: identici in tutta l'app. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-elevated);
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) { border-color: var(--color-border-strong); }
+
+.btnPrimary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.btnPrimary:hover:not(:disabled) { border-color: var(--color-primary); filter: brightness(1.08); }
+
+.btnDanger {
+  border-color: var(--color-error-border);
+  color: var(--color-error);
+}
+
+.btnLink {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-elevated);
+  font-size: 16px;
+}
+
+textarea.input { padding: 10px 12px; resize: vertical; }
+.input[aria-invalid='true'] { border: 2px solid var(--color-error); }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hint { font-size: 13px; font-weight: 400; color: var(--color-muted); }
+.error { font-size: 13px; font-weight: 500; color: var(--color-error); }
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-elevated);
+}
+
+/* Pulsanti a pillola che si accendono (filtri, scelte multiple). */
+.chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-elevated);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.chip[aria-pressed='true'],
+.chip[aria-checked='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--color-primary);
 }

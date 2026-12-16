@@ -1,0 +1,73 @@
+.hero {
+  background: var(--color-primary-soft);
+  border-bottom: 1px solid var(--green-100);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(40px, 6vw, 56px);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: clamp(48px, 9vw, 80px) 20px;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 9vw, 56px);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.lead {
+  max-width: 540px;
+  font-size: clamp(17px, 4.4vw, 19px);
+  color: var(--color-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.primary,
+.secondary {
+  padding: 14px 24px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primary {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.secondary {
+  color: var(--color-primary);
+  background: var(--color-elevated);
+  border: 1px solid var(--color-primary-border);
+}
+
+.art {
+  flex: 1 1 300px;
+}

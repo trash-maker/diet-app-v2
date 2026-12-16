@@ -1,0 +1,104 @@
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-subtle);
+}
+
+.mode {
+  min-height: 42px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.mode[aria-checked='true'] {
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-elevated);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+.browse {
+  align-self: flex-start;
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.eaters {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.eater {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.personHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.personName {
+  flex: 1;
+  font-weight: 600;
+}
+
+.eats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.copy {
+  align-self: flex-start;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.clear { margin-right: auto; }
+
+@media (max-width: 640px) {
+  .mode { font-size: 14px; }
+}
