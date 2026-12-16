@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addExtra,
   addParticipant,
   allowedRecipes,
   assignmentsToPortions,
@@ -12,6 +13,7 @@ import {
   formatQuantity,
   lastServedBefore,
   parseAppData,
+  removeExtra,
   portionsToAssignments,
   removeParticipant,
   removeRecipe,
@@ -206,5 +208,52 @@ describe('dati dell’app', () => {
     const full = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'], atHome: true }], 'Avanzo');
     expect(parseAppData(JSON.parse(JSON.stringify(full)))).toEqual(full);
     expect(parseAppData({ version: 1, participants: [{ id: 1 }], meals: { ieri: {} } })).toEqual(emptyAppData());
+  });
+});
+
+describe('prodotti aggiunti a mano', () => {
+  const coffee = { id: 'c1', name: ' Caffè ', quantity: 250, unit: 'g' as const, aisle: 'pantry' as const };
+  const salt = { id: 's1', name: 'Sale', quantity: 5, unit: 'qb' as const, aisle: 'pantry' as const };
+
+  it('valgono per la loro settimana: nome senza spazi, nessuna quantità con q.b.', () => {
+    let data = addExtra(emptyAppData(), '2026-12-14', coffee);
+    data = addExtra(data, '2026-12-14', salt);
+    expect(data.extras).toEqual({
+      '2026-12-14': [
+        { id: 'c1', name: 'Caffè', quantity: 250, unit: 'g', aisle: 'pantry' },
+        { id: 's1', name: 'Sale', quantity: null, unit: 'qb', aisle: 'pantry' },
+      ],
+    });
+    expect(addExtra(emptyAppData(), '2026-12-14', { ...coffee, name: '  ' })).toEqual(emptyAppData());
+  });
+
+  it('restano righe a sé nella lista, dopo i prodotti dei pasti del reparto', () => {
+    let data = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'] }]);
+    data = addExtra(data, '2026-12-14', { ...coffee, name: 'Pasta integrale', quantity: 500 });
+    const groups = buildShoppingList(data.meals, ['2026-12-14'], data.recipes, data.extras['2026-12-14']);
+    expect(groups.find((g) => g.aisle === 'pantry')?.items).toEqual([
+      { key: 'pasta integrale|g', name: 'Pasta integrale', unit: 'g', quantity: 70, aisle: 'pantry', recipes: ['Pasta e ceci'] },
+      { key: 'extra:c1', name: 'Pasta integrale', unit: 'g', quantity: 500, aisle: 'pantry', recipes: [], extraId: 'c1' },
+    ]);
+    expect(buildShoppingList({}, [], [], [coffee]).map((g) => g.aisle)).toEqual(['pantry']);
+  });
+
+  it('si eliminano anche dai presi e l’annullamento li rimette al loro posto', () => {
+    let data = addExtra(emptyAppData(), '2026-12-14', coffee);
+    data = addExtra(data, '2026-12-14', salt);
+    data = toggleChecked(data, '2026-12-14', 'extra:c1');
+    const removed = removeExtra(data, '2026-12-14', 'c1');
+    expect(removed.extras['2026-12-14']?.map((e) => e.id)).toEqual(['s1']);
+    expect(removed.checked).toEqual({});
+    const restored = addExtra(removed, '2026-12-14', data.extras['2026-12-14']![0]!, { index: 0, checked: true });
+    expect(restored).toEqual(data);
+    expect(removeExtra(removeExtra(data, '2026-12-14', 's1'), '2026-12-14', 'c1').extras).toEqual({});
+  });
+
+  it('si rileggono dai dati salvati, scartando quelli senza nome o id', () => {
+    const data = addExtra(addExtra(emptyAppData(), '2026-12-14', coffee), '2026-12-14', salt);
+    expect(parseAppData(JSON.parse(JSON.stringify(data)))).toEqual(data);
+    const raw = { version: 1, extras: { '2026-12-14': [{ id: 'x', name: '' }, { name: 'Pane' }, { id: 'p', name: 'Pane', quantity: -1, unit: 'pz', aisle: 'pantry' }], ieri: [coffee] } };
+    expect(parseAppData(raw)?.extras).toEqual({ '2026-12-14': [{ id: 'p', name: 'Pane', quantity: null, unit: 'pz', aisle: 'pantry' }] });
   });
 });

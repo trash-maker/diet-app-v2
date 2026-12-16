@@ -1,9 +1,9 @@
 import { MEAL_SLOTS, type MealSlot } from './meals';
-import { AISLES, TONES, UNITS, type AppData, type DayMeals, type Ingredient, type Meal, type Participant, type Portion, type Recipe } from './planner';
+import { AISLES, TONES, UNITS, type AppData, type DayMeals, type ExtraItem, type Ingredient, type Meal, type Participant, type Portion, type Recipe } from './planner';
 import { WEEKDAYS, isIsoDate, type IsoDate, type Weekday } from './week';
 
 export function emptyAppData(): AppData {
-  return { version: 1, participants: [], recipes: [], meals: {}, checked: {} };
+  return { version: 1, participants: [], recipes: [], meals: {}, checked: {}, extras: {} };
 }
 
 // --- Lettura di dati salvati: scarta ciò che non riconosce invece di fallire. ---
@@ -26,6 +26,14 @@ function parseIngredient(value: unknown): Ingredient | null {
   const unit = oneOf(UNITS, value.unit) ? value.unit : 'g';
   const quantity = typeof value.quantity === 'number' && Number.isFinite(value.quantity) && unit !== 'qb' ? value.quantity : null;
   return { name: value.name, quantity, unit, aisle: oneOf(AISLES, value.aisle) ? value.aisle : 'pantry' };
+}
+
+function parseExtra(value: unknown): ExtraItem | null {
+  if (!isObject(value) || !isString(value.id)) return null;
+  const ingredient = parseIngredient(value);
+  if (!ingredient || !ingredient.name.trim()) return null;
+  const quantity = ingredient.quantity !== null && ingredient.quantity > 0 ? ingredient.quantity : null;
+  return { id: value.id, ...ingredient, name: ingredient.name.trim(), quantity };
 }
 
 function parseRecipe(value: unknown): Recipe | null {
@@ -95,6 +103,12 @@ export function parseAppData(raw: unknown): AppData | null {
   if (isObject(raw.checked)) {
     for (const [week, keys] of Object.entries(raw.checked)) {
       if (isIsoDate(week)) data.checked[week] = strings(keys);
+    }
+  }
+  if (isObject(raw.extras)) {
+    for (const [week, items] of Object.entries(raw.extras)) {
+      const list = Array.isArray(items) ? items.map(parseExtra).filter((e): e is ExtraItem => e !== null) : [];
+      if (isIsoDate(week) && list.length > 0) data.extras[week] = list;
     }
   }
   return data;
@@ -171,6 +185,36 @@ export function clearChecked(data: AppData, weekStart: IsoDate): AppData {
   const checked = { ...data.checked };
   delete checked[weekStart];
   return { ...data, checked };
+}
+
+/** Chiave di un prodotto aggiunto a mano tra quelli presi: non si confonde con i prodotti dei pasti. */
+export const extraKey = (id: string) => `extra:${id}`;
+
+/**
+ * Aggiunge un prodotto alla lista di una settimana. `index` e `checked` servono ad annullare
+ * un'eliminazione: il prodotto torna al suo posto e, se era preso, resta preso.
+ */
+export function addExtra(data: AppData, weekStart: IsoDate, item: ExtraItem, options: { index?: number; checked?: boolean } = {}): AppData {
+  const name = item.name.trim();
+  if (!name) return data;
+  const quantity = item.unit === 'qb' || item.quantity === null || !Number.isFinite(item.quantity) || item.quantity <= 0 ? null : item.quantity;
+  const current = (data.extras[weekStart] ?? []).filter((e) => e.id !== item.id);
+  const index = Math.min(Math.max(options.index ?? current.length, 0), current.length);
+  const list = [...current.slice(0, index), { ...item, name, quantity }, ...current.slice(index)];
+  const next = { ...data, extras: { ...data.extras, [weekStart]: list } };
+  const key = extraKey(item.id);
+  return options.checked && !(data.checked[weekStart] ?? []).includes(key) ? toggleChecked(next, weekStart, key) : next;
+}
+
+/** Elimina un prodotto aggiunto a mano, anche dai prodotti presi. */
+export function removeExtra(data: AppData, weekStart: IsoDate, id: string): AppData {
+  const list = (data.extras[weekStart] ?? []).filter((e) => e.id !== id);
+  const extras = { ...data.extras };
+  if (list.length > 0) extras[weekStart] = list;
+  else delete extras[weekStart];
+  const key = extraKey(id);
+  const next = { ...data, extras };
+  return (data.checked[weekStart] ?? []).includes(key) ? toggleChecked(next, weekStart, key) : next;
 }
 
 function mapPortions(data: AppData, map: (portion: Portion) => Portion | null): AppData {
