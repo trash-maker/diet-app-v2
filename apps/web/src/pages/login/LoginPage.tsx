@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { loginLinkProblem, sendLoginLink, useSession } from '@/data';
+import { getPendingJoinCode, loginLinkProblem, sendLoginLink, useSession } from '@/data';
 import { routes } from '@/routes';
 import { useTheme } from '@/theme';
 import styles from './LoginPage.module.css';
@@ -31,7 +31,8 @@ export function LoginPage() {
   // Errori restituiti dal link (scaduto o già usato) arrivano nell'indirizzo.
   const linkError = new URLSearchParams(window.location.hash.slice(1)).get('error_description');
 
-  if (mode === 'cloud') return <Navigate to={routes.planning} replace />;
+  // Chi aveva aperto un invito prima di accedere torna a unirsi alla famiglia.
+  if (mode === 'cloud') return <Navigate to={getPendingJoinCode() ? routes.join : routes.planning} replace />;
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();

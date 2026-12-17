@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { SyncTone } from '@/lib/sync-status';
 import styles from './AccountBar.module.css';
 
@@ -8,11 +9,13 @@ export interface AccountBarProps {
   tone: SyncTone;
   /** Se presente, mostra "Riprova". */
   onRetry?: () => void;
+  /** Percorso della pagina della famiglia (membri e inviti). */
+  familyTo: string;
   onSignOut: () => void;
 }
 
 /** Striscia in cima all'app con l'account: chi è collegato e come va la sincronizzazione. */
-export function AccountBar({ email, status, tone, onRetry, onSignOut }: AccountBarProps) {
+export function AccountBar({ email, status, tone, onRetry, familyTo, onSignOut }: AccountBarProps) {
   return (
     <aside className={styles.bar} aria-label="Account">
       <p className={styles.text}>
@@ -28,6 +31,9 @@ export function AccountBar({ email, status, tone, onRetry, onSignOut }: AccountB
             Riprova
           </button>
         )}
+        <Link to={familyTo} className={styles.action}>
+          Famiglia
+        </Link>
         <button type="button" className={styles.action} onClick={onSignOut}>
           Esci
         </button>

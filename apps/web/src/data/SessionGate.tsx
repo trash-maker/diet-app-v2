@@ -39,7 +39,14 @@ export function SessionGate() {
 
   return (
     <>
-      <AccountBar email={user?.email ?? ''} status={label} tone={tone} onRetry={sync.error && sync.online ? () => cloud?.syncNow() : undefined} onSignOut={handleSignOut} />
+      <AccountBar
+        email={user?.email ?? ''}
+        status={label}
+        tone={tone}
+        onRetry={sync.error && sync.online ? () => cloud?.syncNow() : undefined}
+        familyTo={routes.family}
+        onSignOut={handleSignOut}
+      />
       <Outlet />
     </>
   );

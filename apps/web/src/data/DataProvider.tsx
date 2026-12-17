@@ -1,9 +1,11 @@
 import { createContext, useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import type { AppData } from '@diet-app/nutrition';
 import { todayIso } from '@/lib/dates';
 import {
   cloudConfig,
   createCloudDataSource,
   getAuth,
+  prepareHouseholdSwitch,
   signOut as signOutSupabase,
   subscribeAuth,
   type AccountUser,
@@ -34,6 +36,12 @@ export interface DataContextValue {
   leave: () => void;
   /** Esce dall'account e cancella la copia dei dati su questo dispositivo. */
   signOut: () => Promise<void>;
+  /**
+   * Dopo essere entrati in un'altra famiglia (o usciti da una): ferma la sincronizzazione,
+   * cancella la copia locale e mette da parte `carry`, da unire alla famiglia nuova.
+   * Poi l'app va ricaricata.
+   */
+  prepareHouseholdChange: (carry: AppData | null) => void;
 }
 
 export const DataContext = createContext<DataContextValue | null>(null);
@@ -88,9 +96,28 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (cloudSource === current) cloudSource = null;
   }, []);
 
+  const prepareHouseholdChange = useCallback((carry: AppData | null) => {
+    const current = cloudSource;
+    if (!current) return;
+    current.source.dispose();
+    prepareHouseholdSwitch(current.userId, carry);
+  }, []);
+
   const value = useMemo<DataContextValue>(
-    () => ({ mode, loading: auth.status === 'loading', cloudEnabled: cloudConfig !== null, user, source, cloud, startDemo, resetDemo, leave, signOut }),
-    [mode, auth.status, user, source, cloud, startDemo, resetDemo, leave, signOut],
+    () => ({
+      mode,
+      loading: auth.status === 'loading',
+      cloudEnabled: cloudConfig !== null,
+      user,
+      source,
+      cloud,
+      startDemo,
+      resetDemo,
+      leave,
+      signOut,
+      prepareHouseholdChange,
+    }),
+    [mode, auth.status, user, source, cloud, startDemo, resetDemo, leave, signOut, prepareHouseholdChange],
   );
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

@@ -81,6 +81,27 @@ tutto. Le cancellazioni sono righe con `deleted = true`. In caso di conflitto vi
 arrivata al database, riga per riga; una modifica locale ancora in coda non viene sovrascritta.
 Uscendo dall'account si cancella la copia locale (con un avviso se ci sono modifiche non inviate).
 
+### Famiglia e inviti
+
+Un account appartiene a una sola famiglia, che condivide tutti i dati. Chi accede per la prima volta
+ne diventa **titolare**. Dalla pagina **Famiglia** (link nella barra dell'account):
+
+- solo il titolare crea inviti, li annulla e toglie i membri. Un invito è un codice come `K7P-3QMX`
+  (link `…/unisciti#K7P-3QMX`), vale 7 giorni e una volta sola;
+- chi apre il link (o scrive il codice in **Unisciti**) vede di chi è la famiglia ed entra come
+  **membro**. Se non ha ancora fatto l'accesso, il codice resta da parte e dopo il link via email l'app
+  torna lì. I dati che aveva nel suo account vengono aggiunti alla famiglia con `mergeAppData`, senza
+  sovrascrivere nulla; la sua famiglia vecchia, rimasta vuota, viene eliminata. Un titolare con altri membri non può
+  entrare in un'altra famiglia;
+- un membro può uscire, e allora riparte con una famiglia nuova e vuota; il titolare non può uscire.
+
+L'invito non basta per entrare: con le iscrizioni chiuse l'email dell'invitato va abilitata su Supabase
+(punto 4 di "Configurare Supabase"). Gli inviti stanno in `diet_app.household_invites`, che dalle API non
+si legge: tutto passa dalle funzioni `create_invite`, `list_invites`, `revoke_invite`, `invite_info`,
+`join_household`, `household_members_list`, `remove_member` e `leave_household`, che controllano chi
+chiama. L'app ricontrolla la famiglia a ogni avvio, al ritorno in primo piano e dopo un errore: se
+l'account è passato a un'altra famiglia, o è stato tolto, la copia locale riparte da zero.
+
 ### Configurare Supabase
 
 1. Crea un progetto su [supabase.com](https://supabase.com) ed esegui

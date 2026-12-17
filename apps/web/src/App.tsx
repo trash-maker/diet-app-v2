@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DataProvider, SessionGate } from '@/data';
 import { HomePage } from '@/pages/home/HomePage';
+import { FamilyPage } from '@/pages/family/FamilyPage';
+import { JoinPage } from '@/pages/join/JoinPage';
 import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { ParticipantsPage } from '@/pages/participants/ParticipantsPage';
@@ -17,6 +19,7 @@ export function App() {
         <Routes>
           <Route path={routes.home} element={<HomePage />} />
           <Route path={routes.login} element={<LoginPage />} />
+          <Route path={routes.join} element={<JoinPage />} />
           {/* Le pagine dell'app richiedono una modalità: la demo o l'account. */}
           <Route element={<SessionGate />}>
             <Route path={routes.planning} element={<PlanningPage view="week" />} />
@@ -26,6 +29,7 @@ export function App() {
             <Route path={routes.recipeNew} element={<RecipeFormPage />} />
             <Route path={routes.recipeEdit} element={<RecipeFormPage />} />
             <Route path={routes.participants} element={<ParticipantsPage />} />
+            <Route path={routes.family} element={<FamilyPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

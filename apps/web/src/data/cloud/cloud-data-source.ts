@@ -1,3 +1,4 @@
+import { mergeAppData, type AppData } from '@diet-app/nutrition';
 import { SyncEngine, emptySnapshot, type Remote, type SyncSnapshot } from '@diet-app/sync';
 import type { DataSource } from '../data-source';
 import type { AccountUser } from './auth';
@@ -35,6 +36,27 @@ const POLL_MS = 60_000;
 const MAX_RETRY_MS = 60_000;
 
 const storageKey = (userId: string) => `diet-app:cloud:${userId}`;
+/** Dati da portare nella famiglia dopo esserci entrati con un invito. */
+const pendingMergeKey = (userId: string) => `diet-app:cloud:${userId}:pending-merge`;
+
+/**
+ * Prepara l'ingresso in un'altra famiglia: mette da parte i dati attuali, da unire a quelli
+ * della famiglia nuova alla prima sincronizzazione, e cancella la copia locale.
+ * Dopo serve ricaricare l'app, così la sorgente riparte dalla famiglia nuova.
+ */
+export function prepareHouseholdSwitch(userId: string, carry: AppData | null): void {
+  if (carry) localStorage.setItem(pendingMergeKey(userId), JSON.stringify(carry));
+  localStorage.removeItem(storageKey(userId));
+}
+
+function readPendingMerge(userId: string): AppData | null {
+  try {
+    const raw = localStorage.getItem(pendingMergeKey(userId));
+    return raw ? (JSON.parse(raw) as AppData) : null;
+  } catch {
+    return null;
+  }
+}
 
 function readStored(key: string): Stored {
   try {
@@ -72,15 +94,20 @@ export function createCloudDataSource(user: AccountUser): CloudDataSource {
     }
   };
 
+  // La famiglia si controlla una volta per avvio (e di nuovo dopo un errore): l'account può
+  // essere entrato in un'altra famiglia, o esserne stato tolto, da un altro dispositivo.
   let ready: Promise<Remote> | null = null;
   const connect = () =>
     (ready ??= getSupabase()
       .then(async (supabase) => {
-        if (!householdId) {
-          householdId = await ensureHousehold(supabase);
-          write();
+        const current = await ensureHousehold(supabase);
+        if (householdId && current !== householdId) {
+          engine.reset();
+          needsFull = true;
         }
-        return createSupabaseRemote(supabase, householdId);
+        householdId = current;
+        write();
+        return createSupabaseRemote(supabase, current);
       })
       .catch((error: unknown) => {
         ready = null;
@@ -102,10 +129,12 @@ export function createCloudDataSource(user: AccountUser): CloudDataSource {
   });
 
   const listeners = new Set<() => void>();
+  // Vero mentre si controlla la famiglia, prima della sincronizzazione vera e propria.
+  let checking = false;
   let state: CloudSyncState = computeState();
   function computeState(): CloudSyncState {
     const status = engine.getStatus();
-    return { online: navigator.onLine, syncing: status.syncing, pending: engine.getPendingCount(), error: status.error, lastSyncedAt: status.lastSyncedAt };
+    return { online: navigator.onLine, syncing: status.syncing || checking, pending: engine.getPendingCount(), error: status.error, lastSyncedAt: status.lastSyncedAt };
   }
   const refresh = () => {
     const next = computeState();
@@ -115,6 +144,17 @@ export function createCloudDataSource(user: AccountUser): CloudDataSource {
   };
   const unsubscribeEngine = engine.subscribe(refresh);
 
+  const applyPendingMerge = () => {
+    const carry = readPendingMerge(user.id);
+    if (!carry) return;
+    engine.update((data) => mergeAppData(data, carry));
+    try {
+      localStorage.removeItem(pendingMergeKey(user.id));
+    } catch {
+      // al prossimo avvio l'unione non cambia nulla: non sovrascrive dati presenti
+    }
+  };
+
   let timer: ReturnType<typeof setTimeout> | undefined;
   let failures = 0;
   let needsFull = true;
@@ -122,15 +162,23 @@ export function createCloudDataSource(user: AccountUser): CloudDataSource {
   const run = async () => {
     clearTimeout(timer);
     if (disposed || !navigator.onLine) return refresh();
+    // prima la famiglia: se è cambiata il motore riparte vuoto (l'errore lo segnala sync)
+    checking = true;
+    refresh();
+    await connect().catch(() => undefined);
+    checking = false;
+    if (disposed) return;
     const full = needsFull;
     await engine.sync({ full });
     if (disposed) return;
     if (engine.getStatus().error) {
+      ready = null;
       failures += 1;
       timer = setTimeout(() => void run(), Math.min(MAX_RETRY_MS, 2000 * 2 ** (failures - 1)));
     } else {
       failures = 0;
       if (full) needsFull = false;
+      applyPendingMerge();
       if (engine.getPendingCount() > 0) timer = setTimeout(() => void run(), PUSH_DELAY_MS);
     }
   };
@@ -142,7 +190,9 @@ export function createCloudDataSource(user: AccountUser): CloudDataSource {
   const onOnline = () => void run();
   const onOffline = () => refresh();
   const onVisible = () => {
-    if (document.visibilityState === 'visible') void run();
+    if (document.visibilityState !== 'visible') return;
+    ready = null; // al ritorno nell'app si ricontrolla anche la famiglia
+    void run();
   };
   window.addEventListener('online', onOnline);
   window.addEventListener('offline', onOffline);
@@ -175,6 +225,7 @@ export function createCloudDataSource(user: AccountUser): CloudDataSource {
     clearLocal() {
       try {
         localStorage.removeItem(key);
+        localStorage.removeItem(pendingMergeKey(user.id));
       } catch {
         // niente da cancellare
       }
