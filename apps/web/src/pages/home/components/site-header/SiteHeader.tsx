@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ThemeToggle, type ThemeOption } from '@/components/theme-toggle';
 import styles from './SiteHeader.module.css';
 
@@ -12,12 +13,14 @@ export interface SiteHeaderProps {
   /** Testo del pulsante verso l'app, es. "Prova la demo". */
   appLabel: string;
   onApp: () => void;
+  /** Se presente, mostra "Accedi" verso questa pagina. */
+  loginTo?: string;
   theme: ThemeOption;
   onThemeChange: (theme: ThemeOption) => void;
 }
 
 /** Barra in alto della landing: logo, sezioni, tema e accesso all'app. */
-export function SiteHeader({ links, appLabel, onApp, theme, onThemeChange }: SiteHeaderProps) {
+export function SiteHeader({ links, appLabel, onApp, loginTo, theme, onThemeChange }: SiteHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -36,6 +39,11 @@ export function SiteHeader({ links, appLabel, onApp, theme, onThemeChange }: Sit
           ))}
         </nav>
         <ThemeToggle value={theme} onChange={onThemeChange} />
+        {loginTo && (
+          <Link to={loginTo} className={styles.loginLink}>
+            Accedi
+          </Link>
+        )}
         <button type="button" className={styles.appLink} onClick={onApp}>
           {appLabel}
         </button>

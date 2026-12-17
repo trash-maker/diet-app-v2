@@ -51,6 +51,17 @@
   color: var(--color-text);
 }
 
+.loginLink {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.loginLink:hover { background: var(--color-primary-soft); }
+
 .appLink {
   padding: 10px 16px;
   border: 0;

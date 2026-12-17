@@ -27,7 +27,8 @@ Richiede Node.js 20.19 o successivo.
 │           ├── routes.ts        # percorsi delle pagine
 │           ├── styles/global.css# token colore chiaro/scuro con light-dark()
 │           ├── theme/           # tema chiaro/scuro (hook + persistenza)
-│           ├── data/            # modalità (demo), sorgenti dati e hook useAppData
+│           ├── data/            # modalità (demo/account), sorgenti dati e hook useAppData
+│           │   └── cloud/       # Supabase: accesso, sorgente sincronizzata, adattatore REST
 │           ├── lib/             # funzioni pure condivise (date in italiano, schede delle viste)
 │           ├── hooks/           # hook condivisi da più pagine
 │           ├── components/      # componenti dumb condivisi
@@ -36,6 +37,9 @@ Richiede Node.js 20.19 o successivo.
 │   ├── tsconfig/                # configurazioni TypeScript condivise
 │   └── nutrition/               # dominio in TypeScript puro + test: partecipanti, ricette,
 │                                # pasti per persona, lista della spesa, lettura dei dati salvati
+│   └── sync/                    # motore di sincronizzazione in TypeScript puro + test: righe,
+│                                # coda delle modifiche, invio e scaricamento incrementale
+├── supabase/migrations/         # schema SQL diet_app: tabelle, revisioni, regole RLS, prima famiglia
 └── .github/workflows/
     ├── ci.yml                   # typecheck, test, build e commitlint
     ├── release.yml              # release GitHub al push di un tag vX.Y.Z
@@ -44,19 +48,58 @@ Richiede Node.js 20.19 o successivo.
 
 ## Dati
 
-L'app si usa in **modalità demo**: dalla landing, "Prova la demo" carica tre persone e tredici ricette
-d'esempio e i dati restano nel browser. Senza una modalità scelta, le pagine dell'app rimandano alla
-landing. La modalità con account e sincronizzazione arriverà come seconda sorgente dati.
+L'app ha due modalità, scelte dalla landing:
+
+- **Demo** ("Prova la demo"): parte con tre persone e tredici ricette d'esempio; i dati restano nel browser.
+- **Account** ("Accedi"): accesso con un link via email; i dati sono di una *famiglia* su Supabase e
+  restano anche sul dispositivo, così l'app funziona offline o con rete scarsa e si sincronizza
+  in background. Compare solo se il build ha le variabili di Supabase (vedi sotto).
+
+Senza una modalità scelta, le pagine dell'app rimandano alla landing.
 
 | Chiave `localStorage` | Contenuto |
 |---|---|
 | `diet-app:mode` | modalità scelta (`demo`) |
 | `diet-app:demo:data` | dati della demo: un unico JSON con `version: 1` |
 | `diet-app:theme` | tema chiaro o scuro, se scelto |
+| `diet-app:cloud:<utente>` | account: copia locale delle righe, coda delle modifiche da inviare, revisioni scaricate |
+| `sb-<progetto>-auth-token` | account: sessione di Supabase |
 
 I dati salvati sotto la vecchia chiave `diet-app:data` vengono spostati nella demo al primo avvio.
 Le pagine leggono i dati con `useAppData`, che li prende dalla `DataSource` della modalità attiva
-(`apps/web/src/data/`): oggi `createLocalDataSource`, domani una sorgente sincronizzata.
+(`apps/web/src/data/`): `createLocalDataSource` per la demo, `createCloudDataSource` per l'account.
+
+### Sincronizzazione con Supabase
+
+Ogni modifica si applica subito in locale; `@diet-app/sync` confronta i dati prima e dopo e mette in
+coda solo le righe cambiate (una riga per partecipante, ricetta, pasto di un giorno, prodotto spuntato,
+prodotto aggiunto a mano alla spesa).
+La coda parte poco dopo ogni modifica, all'avvio, al ritorno online, quando l'app torna in primo piano
+e ogni minuto; se una richiesta fallisce (timeout di 10 secondi) riprova con attese crescenti.
+Poi si scaricano solo le righe con revisione (`rev`) più alta dell'ultima vista; all'avvio si riscarica
+tutto. Le cancellazioni sono righe con `deleted = true`. In caso di conflitto vince l'ultima scrittura
+arrivata al database, riga per riga; una modifica locale ancora in coda non viene sovrascritta.
+Uscendo dall'account si cancella la copia locale (con un avviso se ci sono modifiche non inviate).
+
+### Configurare Supabase
+
+1. Crea un progetto su [supabase.com](https://supabase.com) ed esegui
+   in ordine i file di `supabase/migrations/` (SQL Editor, oppure `supabase db push` con la CLI).
+   Tutto finisce nello schema dedicato `diet_app`, separato da `public` e da altre app sullo stesso progetto.
+2. In **Project Settings → Data API → Exposed schemas** aggiungi `diet_app`: senza, le API rispondono
+   che lo schema non esiste.
+3. In **Authentication → URL Configuration** aggiungi agli indirizzi di ritorno
+   `https://<owner>.github.io/<repo>/accedi` e, per lo sviluppo, `http://localhost:5173/accedi`.
+4. Chi può entrare: con **Authentication → Sign In / Providers → Allow new users to sign up** acceso,
+   chiunque riceve il link e l'account si crea al primo accesso. Per un uso privato spegnilo e aggiungi
+   le persone da **Authentication → Users → Invite user** (arriva un'email con il link): chi non è stato
+   invitato vede "Questo indirizzo non è abilitato" e non riceve nulla. Lo controlla Supabase, quindi
+   vale anche per chi chiamasse le API a mano. Lascia spento **Allow anonymous sign-ins**.
+   In ogni caso ognuno vede solo i dati della propria famiglia.
+5. Per il sito: in GitHub, **Settings → Secrets and variables → Actions → Variables**, crea
+   `SUPABASE_URL` e `SUPABASE_ANON_KEY` (chiave *anon/publishable*: è pubblica, i dati sono protetti
+   dalle regole RLS). Il deploy le passa al build.
+6. In locale: copia `apps/web/.env.example` in `apps/web/.env.local` e compila le due variabili.
 
 Il modello è in `packages/nutrition/src/planner.ts`:
 

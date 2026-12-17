@@ -1,0 +1,35 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: var(--color-surface);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  padding: 28px 24px;
+}
+
+.back {
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.title { font-size: 28px; }
+
+.lead { color: var(--color-muted); }
+
+.form,
+.sent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.again { align-self: flex-start; }

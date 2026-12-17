@@ -1,0 +1,19 @@
+{
+  "name": "@diet-app/sync",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@diet-app/nutrition": "*"
+  },
+  "devDependencies": {
+    "@diet-app/tsconfig": "*",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.0"
+  }
+}
