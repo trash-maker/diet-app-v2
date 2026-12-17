@@ -92,6 +92,16 @@ export class SyncEngine {
   };
 
   /**
+   * Riparte da zero: dati, coda e cursori vuoti. Serve quando l'account passa a un'altra
+   * famiglia: righe e modifiche di quella vecchia non vanno mescolate alla nuova.
+   */
+  reset = (): void => {
+    this.state = emptySnapshot();
+    this.data = fromRows(this.state.rows);
+    this.persist();
+  };
+
+  /**
    * Invia la coda e scarica le novità. Con `full` riscarica tutto (all'avvio, per sicurezza).
    * Se è già in corso, ne accoda un'altra al termine. Non lancia: l'errore finisce nello stato.
    */
