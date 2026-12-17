@@ -7,5 +7,5 @@ export { useAppData } from './useAppData';
 export { useSession } from './useSession';
 export { createSampleData } from './sample-data';
 export { newId } from './ids';
-export { sendLoginLink } from './cloud';
+export { loginLinkProblem, sendLoginLink } from './cloud';
 export type { AccountUser } from './cloud';

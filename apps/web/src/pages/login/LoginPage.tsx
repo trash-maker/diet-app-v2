@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { sendLoginLink, useSession } from '@/data';
+import { loginLinkProblem, sendLoginLink, useSession } from '@/data';
 import { routes } from '@/routes';
 import { useTheme } from '@/theme';
 import styles from './LoginPage.module.css';
@@ -8,6 +8,19 @@ import styles from './LoginPage.module.css';
 type Step = { kind: 'form'; error?: string } | { kind: 'sending' } | { kind: 'sent'; email: string };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Messaggio per chi usa l'app: mai il testo tecnico (in inglese) di Supabase. */
+function sendErrorMessage(error: unknown): string {
+  if (!navigator.onLine) return 'Sei offline: per accedere serve la connessione.';
+  switch (loginLinkProblem(error)) {
+    case 'notAllowed':
+      return 'Questo indirizzo non è abilitato: chiedi un invito a chi gestisce l’app.';
+    case 'rateLimited':
+      return 'Troppe richieste in poco tempo: aspetta qualche minuto e riprova.';
+    case 'other':
+      return 'Invio non riuscito: riprova tra poco.';
+  }
+}
 
 /** Accesso con un link via email; il link riporta qui e l'app apre la pianificazione. */
 export function LoginPage() {
@@ -29,7 +42,7 @@ export function LoginPage() {
       await sendLoginLink(value);
       setStep({ kind: 'sent', email: value });
     } catch (error) {
-      setStep({ kind: 'form', error: navigator.onLine ? `Invio non riuscito: ${error instanceof Error ? error.message : 'riprova'}.` : 'Sei offline: per accedere serve la connessione.' });
+      setStep({ kind: 'form', error: sendErrorMessage(error) });
     }
   };
 
@@ -84,7 +97,7 @@ export function LoginPage() {
             <button type="submit" className="btn btnPrimary" disabled={step.kind === 'sending'}>
               {step.kind === 'sending' ? 'Invio in corso…' : 'Mandami il link di accesso'}
             </button>
-            <p className="hint">Niente password: ti arriva un link via email. Se è il primo accesso, l’account si crea da solo.</p>
+            <p className="hint">Niente password: ti arriva un link via email.</p>
           </form>
         )}
       </div>

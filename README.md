@@ -90,10 +90,16 @@ Uscendo dall'account si cancella la copia locale (con un avviso se ci sono modif
    che lo schema non esiste.
 3. In **Authentication → URL Configuration** aggiungi agli indirizzi di ritorno
    `https://<owner>.github.io/<repo>/accedi` e, per lo sviluppo, `http://localhost:5173/accedi`.
-4. Per il sito: in GitHub, **Settings → Secrets and variables → Actions → Variables**, crea
+4. Chi può entrare: con **Authentication → Sign In / Providers → Allow new users to sign up** acceso,
+   chiunque riceve il link e l'account si crea al primo accesso. Per un uso privato spegnilo e aggiungi
+   le persone da **Authentication → Users → Invite user** (arriva un'email con il link): chi non è stato
+   invitato vede "Questo indirizzo non è abilitato" e non riceve nulla. Lo controlla Supabase, quindi
+   vale anche per chi chiamasse le API a mano. Lascia spento **Allow anonymous sign-ins**.
+   In ogni caso ognuno vede solo i dati della propria famiglia.
+5. Per il sito: in GitHub, **Settings → Secrets and variables → Actions → Variables**, crea
    `SUPABASE_URL` e `SUPABASE_ANON_KEY` (chiave *anon/publishable*: è pubblica, i dati sono protetti
    dalle regole RLS). Il deploy le passa al build.
-5. In locale: copia `apps/web/.env.example` in `apps/web/.env.local` e compila le due variabili.
+6. In locale: copia `apps/web/.env.example` in `apps/web/.env.local` e compila le due variabili.
 
 Il modello è in `packages/nutrition/src/planner.ts`:
 

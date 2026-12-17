@@ -48,7 +48,25 @@ function start() {
     .catch(() => set({ status: 'signedOut' }));
 }
 
-/** Manda il link di accesso; l'account si crea al primo accesso. */
+/** Perché non è partito il link: indirizzo non abilitato, troppe richieste o altro. */
+export type LoginLinkProblem = 'notAllowed' | 'rateLimited' | 'other';
+
+/**
+ * Classifica l'errore di `sendLoginLink`. Con le iscrizioni chiuse su Supabase un indirizzo
+ * mai invitato riceve `otp_disabled` / `signup_disabled` ("Signups not allowed for otp").
+ */
+export function loginLinkProblem(error: unknown): LoginLinkProblem {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code: unknown }).code) : '';
+  const message = error instanceof Error ? error.message : '';
+  if (code === 'otp_disabled' || code === 'signup_disabled' || /signups? not allowed/i.test(message)) return 'notAllowed';
+  if (code.startsWith('over_') || /rate limit/i.test(message)) return 'rateLimited';
+  return 'other';
+}
+
+/**
+ * Manda il link di accesso. Se le iscrizioni sono aperte su Supabase l'account si crea al primo
+ * accesso; se sono chiuse, entra solo chi è stato invitato (lo decide il server, non l'app).
+ */
 export async function sendLoginLink(email: string): Promise<void> {
   const supabase = await getSupabase();
   const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: loginRedirectUrl(), shouldCreateUser: true } });
