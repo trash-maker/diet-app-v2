@@ -53,7 +53,28 @@
   color: var(--color-muted);
 }
 
+.count {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+/* Senza ricerca resta vuoto ma presente, perché i lettori di schermo annuncino i risultati. */
+.count:empty { margin-top: -12px; }
+
+.count strong { color: var(--color-text); }
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .none {
-  padding: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 12px;
+  text-align: center;
   color: var(--color-muted);
 }

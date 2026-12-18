@@ -128,3 +128,11 @@
 }
 
 .create { margin-right: auto; }
+
+.status {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+/* Senza ricerca resta vuoto ma presente, perché i lettori di schermo annuncino i risultati. */
+.status:empty { margin-top: -18px; }

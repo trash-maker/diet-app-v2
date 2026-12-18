@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { MEAL_SLOTS, MEAL_SLOT_LABELS, WEEKDAYS, saveRecipe } from '@diet-app/nutrition';
 import { AllowedDaysMatrix } from '@/components/allowed-days-matrix';
 import { AppShell } from '@/components/app-shell';
@@ -44,9 +44,10 @@ export function RecipeFormPage() {
 
 function RecipeForm({ recipeId }: { recipeId?: string }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { data, update } = useAppData();
   const recipe = data.recipes.find((r) => r.id === recipeId);
-  const form = useRecipeDraft(recipe, data.recipes);
+  const form = useRecipeDraft(recipe, data.recipes, params.get('nome') ?? '');
   const [submitted, setSubmitted] = useState(false);
   const { draft } = form;
   const errors = validateDraft(draft);

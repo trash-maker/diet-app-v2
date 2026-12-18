@@ -11,6 +11,8 @@ import {
   eaters,
   hasIssues,
   lastServedBefore,
+  matchRecipe,
+  searchRecipes,
   setMeal,
   switchMode,
   weekdayOf,
@@ -21,11 +23,12 @@ import {
   type MealSlot,
   type Participant,
   type Recipe,
+  type RecipeMatch,
 } from '@diet-app/nutrition';
 import { WEEKDAY_LONG, formatDayLong, formatPast } from '@/lib/dates';
 import { routes } from '@/routes';
 import type { MealEditorProps, RecipeOption } from '../components/meal-editor';
-import type { RecipePickerProps } from '../components/recipe-picker';
+import type { PickerGroup, PickerRecipe, RecipePickerProps } from '../components/recipe-picker';
 
 export interface EditingMeal {
   date: IsoDate;
@@ -51,10 +54,25 @@ function optionsWith(recipes: readonly Recipe[], allowed: readonly Recipe[], cur
   return selected ? [...options, { id: selected.id, name: selected.name, allowed: false }] : options;
 }
 
-const matches = (recipe: Recipe, query: string) => {
-  const q = query.trim().toLocaleLowerCase('it');
-  return !q || recipe.name.toLocaleLowerCase('it').includes(q) || recipe.ingredients.some((i) => i.name.toLocaleLowerCase('it').includes(q));
-};
+/** Quante ricette usate di recente mostrare in cima, e fin dove guardare indietro. */
+const RECENT_COUNT = 5;
+const RECENT_DAYS = 14;
+
+/** Una ricetta come riga dell'elenco, con evidenziato ciò che la ricerca ha trovato. */
+function pickerRecipe(recipe: Recipe, match: RecipeMatch | null, last: string | undefined): PickerRecipe {
+  const names = recipe.ingredients.map((i) => i.name);
+  const row: PickerRecipe = { id: recipe.id, name: recipe.name, ingredients: names.join(', '), last };
+  if (match?.in === 'name') return { ...row, nameRange: match.range };
+  if (match?.in === 'ingredient') {
+    // Il tratto è sul nome dell'ingrediente: lo si sposta sulla riga che li unisce tutti.
+    const index = names.indexOf(match.ingredient);
+    const offset = names.slice(0, index).reduce((sum, name) => sum + name.length + 2, 0);
+    return { ...row, ingredientsRange: { start: match.range.start + offset, end: match.range.end + offset } };
+  }
+  return row;
+}
+
+const recipeCount = (count: number) => (count === 1 ? '1 ricetta ammessa' : `${count} ricette ammesse`);
 
 /**
  * Stato della finestra che compone un pasto e dell'elenco ricette che si apre da lì.
@@ -149,22 +167,51 @@ export function useMealEditor(data: AppData, update: (change: (data: AppData) =>
   if (picking) {
     const target = picking.participantId;
     const ids = target ? [target] : eaterIds;
-    const forSlot = recipes.filter((r) => r.slots.includes(slot) && matches(r, query));
+    const searching = query.trim() !== '';
+    const forSlot = recipes.filter((r) => r.slots.includes(slot) && (!searching || matchRecipe(r, query)));
     const blocked = forSlot.filter((r) => !availability(r, ids, weekday, slot).ok);
+    const allowed = allowedRecipes(forSlot, ids, weekday, slot);
+    const lastOf = new Map(allowed.map((r) => [r.id, lastServedBefore(data.meals, r.id, date)]));
+    const lastLabel = (id: string) => {
+      const last = lastOf.get(id);
+      return last && daysBetween(last, date) <= RECENT_DAYS ? formatPast(last, date) : undefined;
+    };
+    const row = (recipe: Recipe, match: RecipeMatch | null = null) => pickerRecipe(recipe, match, lastLabel(recipe.id));
+
+    let groups: PickerGroup[];
+    let status: string | undefined;
+    if (searching) {
+      // Durante una ricerca contano solo i risultati: prima nel nome, poi negli ingredienti.
+      const found = searchRecipes(allowed, query) ?? [];
+      const byName = found.filter((m) => m.in === 'name');
+      const byIngredient = found.filter((m) => m.in === 'ingredient');
+      groups = [
+        { label: `Nel nome · ${byName.length}`, recipes: byName.map((m) => row(m.recipe, m)) },
+        { label: `Negli ingredienti · ${byIngredient.length}`, recipes: byIngredient.map((m) => row(m.recipe, m)) },
+      ].filter((g) => g.recipes.length > 0);
+      status = found.length > 0 ? `${recipeCount(found.length)} con “${query.trim()}”` : undefined;
+    } else {
+      // In cima le ricette servite di recente, dalla più recente; sotto tutte, in ordine alfabetico.
+      const recent = allowed
+        .filter((r) => lastLabel(r.id))
+        .sort((a, b) => (lastOf.get(b.id) ?? '').localeCompare(lastOf.get(a.id) ?? ''))
+        .slice(0, RECENT_COUNT);
+      groups = recent.length
+        ? [
+            { label: 'Usate di recente', recipes: recent.map((r) => row(r)) },
+            { label: `Tutte le ammesse · ${allowed.length}`, recipes: allowed.map((r) => row(r)) },
+          ]
+        : [{ label: `Ammesse · ${allowed.length}`, recipes: allowed.map((r) => row(r)) }];
+      if (allowed.length === 0) groups = [];
+    }
+
     picker = {
       eyebrow: `${MEAL_SLOT_LABELS[slot]} · ${formatDayLong(date)}`,
       title: target ? `Scegli la ricetta per ${names(participants, [target])}` : 'Scegli la ricetta per tutti',
       query,
+      status,
       selectedId: target ? (draft.perPerson[target] ?? null) : draft.shared,
-      available: allowedRecipes(forSlot, ids, weekday, slot).map((r) => {
-        const last = lastServedBefore(data.meals, r.id, date);
-        return {
-          id: r.id,
-          name: r.name,
-          ingredients: r.ingredients.map((i) => i.name).join(', '),
-          last: last && daysBetween(last, date) <= 14 ? formatPast(last, date) : undefined,
-        };
-      }),
+      groups,
       unavailable: blocked.map((r) => ({
         id: r.id,
         name: r.name,

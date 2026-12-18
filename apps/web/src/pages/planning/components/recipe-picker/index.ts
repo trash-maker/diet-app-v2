@@ -1,2 +1,2 @@
 export { RecipePicker } from './RecipePicker';
-export type { PickerRecipe, RecipePickerProps } from './RecipePicker';
+export type { PickerGroup, PickerRecipe, RecipePickerProps } from './RecipePicker';
