@@ -216,4 +216,18 @@ describe('motore di sincronizzazione', () => {
     await b.sync();
     expect(b.getData()).toEqual(a.getData());
   });
+
+  it('reset riparte vuoto, senza la coda della famiglia vecchia', async () => {
+    const old = new MemoryRemote();
+    const { engine, saved } = device(old);
+    engine.update(() => sample());
+    old.offline = true;
+    await engine.sync();
+    expect(engine.getPendingCount()).toBeGreaterThan(0);
+
+    engine.reset();
+    expect(engine.getData()).toEqual(emptyAppData());
+    expect(engine.getPendingCount()).toBe(0);
+    expect(saved.at(-1)).toEqual(emptySnapshot());
+  });
 });

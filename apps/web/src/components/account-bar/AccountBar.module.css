@@ -50,6 +50,8 @@
 }
 
 .action {
+  display: inline-flex;
+  align-items: center;
   min-height: 32px;
   padding: 4px 10px;
   border: 0;
@@ -58,6 +60,7 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--color-primary);
+  text-decoration: none;
 }
 
 .action:hover { background: var(--color-primary-soft); }

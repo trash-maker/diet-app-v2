@@ -11,7 +11,9 @@ import {
   countAllowedRecipes,
   emptyAppData,
   formatQuantity,
+  isEmptyAppData,
   lastServedBefore,
+  mergeAppData,
   parseAppData,
   removeExtra,
   portionsToAssignments,
@@ -255,5 +257,51 @@ describe('prodotti aggiunti a mano', () => {
     expect(parseAppData(JSON.parse(JSON.stringify(data)))).toEqual(data);
     const raw = { version: 1, extras: { '2026-12-14': [{ id: 'x', name: '' }, { name: 'Pane' }, { id: 'p', name: 'Pane', quantity: -1, unit: 'pz', aisle: 'pantry' }], ieri: [coffee] } };
     expect(parseAppData(raw)?.extras).toEqual({ '2026-12-14': [{ id: 'p', name: 'Pane', quantity: null, unit: 'pz', aisle: 'pantry' }] });
+  });
+});
+
+describe('unione dei dati (dalla demo all’account)', () => {
+  it('aggiunge solo ciò che manca e non sovrascrive', () => {
+    let account = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'salmon', participantIds: ['anna'] }]);
+    account = toggleChecked(account, '2026-12-14', 'salmone|g');
+    let demo: AppData = {
+      ...base(),
+      participants: [{ id: 'anna', name: 'Anna (demo)', tone: 'pink', usualSlots: [] }, { id: 'zoe', name: 'Zoe', tone: 'violet', usualSlots: ['dinner'] }],
+      recipes: [{ ...pasta, name: 'Pasta (demo)' }, recipe('soup', 'Zuppa')],
+    };
+    demo = setMeal(demo, '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['zoe'] }]);
+    demo = setMeal(demo, '2026-12-14', 'dinner', [{ recipeId: 'soup', participantIds: ['zoe'], atHome: true }], 'Avanzo');
+    demo = setMeal(demo, '2026-12-15', 'dinner', [], 'Cena fuori');
+    demo = toggleChecked(toggleChecked(demo, '2026-12-14', 'salmone|g'), '2026-12-14', 'zuppa|g');
+
+    const merged = mergeAppData(account, demo);
+    expect(merged.participants.map((p) => p.name)).toEqual([...account.participants.map((p) => p.name), 'Zoe']);
+    expect(merged.recipes.find((r) => r.id === 'pasta')?.name).toBe('Pasta e ceci');
+    expect(merged.recipes.map((r) => r.id)).toContain('soup');
+    // Il pranzo dell'account resta; la cena, vuota, arriva dalla demo.
+    expect(merged.meals['2026-12-14']).toEqual({
+      lunch: { portions: [{ recipeId: 'salmon', participantIds: ['anna'] }] },
+      dinner: { portions: [{ recipeId: 'soup', participantIds: ['zoe'], atHome: true }], description: 'Avanzo' },
+    });
+    expect(merged.meals['2026-12-15']).toEqual({ dinner: { portions: [], description: 'Cena fuori' } });
+    expect(merged.checked['2026-12-14']).toEqual(['salmone|g', 'zuppa|g']);
+  });
+
+  it('porta i prodotti aggiunti a mano che mancano, in coda a quelli della settimana', () => {
+    const item = (id: string, name: string) => ({ id, name, quantity: 1, unit: 'pz' as const, aisle: 'pantry' as const });
+    const account = addExtra(emptyAppData(), '2026-12-14', item('pane', 'Pane'));
+    let demo = addExtra(emptyAppData(), '2026-12-14', item('pane', 'Pane (demo)'));
+    demo = addExtra(addExtra(demo, '2026-12-14', item('caffe', 'Caffè')), '2026-12-21', item('sale', 'Sale'));
+    const merged = mergeAppData(account, demo);
+    expect(merged.extras['2026-12-14']?.map((e) => e.name)).toEqual(['Pane', 'Caffè']);
+    expect(merged.extras['2026-12-21']?.map((e) => e.name)).toEqual(['Sale']);
+    expect(isEmptyAppData(addExtra(emptyAppData(), '2026-12-14', item('pane', 'Pane')))).toBe(false);
+  });
+
+  it('in un account vuoto porta tutto', () => {
+    const demo = setMeal(base(), '2026-12-14', 'lunch', [{ recipeId: 'pasta', participantIds: ['anna'] }]);
+    expect(isEmptyAppData(emptyAppData())).toBe(true);
+    expect(isEmptyAppData(demo)).toBe(false);
+    expect(mergeAppData(emptyAppData(), demo)).toEqual(demo);
   });
 });

@@ -7,7 +7,8 @@ import styles from './AppShell.module.css';
 export type AppSection = 'planning' | 'recipes' | 'participants';
 
 export interface AppShellProps {
-  active: AppSection;
+  /** Sezione evidenziata; nessuna per le pagine fuori dalla navigazione (es. Famiglia). */
+  active?: AppSection;
   theme: ThemeOption;
   onThemeChange: (theme: ThemeOption) => void;
   /** Vero se l'ultimo salvataggio nel browser non è riuscito. */
