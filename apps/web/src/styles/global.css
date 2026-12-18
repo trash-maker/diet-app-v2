@@ -39,6 +39,7 @@
   --color-tag: var(--green-100); /* etichette dei pasti */
   --color-tag-text: light-dark(#14532d, #bbf7d0);
   /* striscia della modalità demo */
+  --color-highlight: light-dark(#fef08a, #713f12); /* parola trovata nella ricerca */
   --color-demo: light-dark(#fef3c7, #422006);
   --color-demo-text: light-dark(#78350f, #fde68a);
   --color-demo-border: light-dark(#fde68a, #713f12);

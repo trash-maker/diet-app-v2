@@ -3,10 +3,10 @@ import { setAllDays, toggleAllowedDay, type Aisle, type MealSlot, type Recipe, t
 import { draftFromRecipe, emptyIngredient, type IngredientDraft, type RecipeDraft } from '../lib/draft';
 
 /** Ricetta in modifica nel modulo, con le funzioni per cambiarne ogni parte. */
-export function useRecipeDraft(recipe: Recipe | undefined, allRecipes: readonly Recipe[]) {
+export function useRecipeDraft(recipe: Recipe | undefined, allRecipes: readonly Recipe[], newName = '') {
   const counter = useRef(0);
   const newKey = useCallback(() => `row-${++counter.current}`, []);
-  const [draft, setDraft] = useState<RecipeDraft>(() => draftFromRecipe(recipe, newKey));
+  const [draft, setDraft] = useState<RecipeDraft>(() => draftFromRecipe(recipe, newKey, newName));
 
   /** Ingredienti già usati in altre ricette: suggeriscono nome, unità e reparto. */
   const known = useMemo(() => {

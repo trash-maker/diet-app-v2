@@ -16,6 +16,9 @@ export const routes = {
 /** Percorso della modifica di una ricetta. */
 export const recipeEditPath = (id: string) => routes.recipeEdit.replace(':id', encodeURIComponent(id));
 
+/** Percorso della nuova ricetta con il nome già scritto. */
+export const recipeNewPath = (name: string) => `${routes.recipeNew}?nome=${encodeURIComponent(name)}`;
+
 /** Percorso della pagina ricette con una ricetta aperta. */
 export const recipePath = (id: string) => `${routes.recipes}?ricetta=${encodeURIComponent(id)}`;
 

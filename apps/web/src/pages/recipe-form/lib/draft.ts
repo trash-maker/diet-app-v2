@@ -32,8 +32,9 @@ export function emptyIngredient(key: string): IngredientDraft {
   return { key, name: '', quantity: '', unit: 'g', aisle: 'pantry' };
 }
 
-export function draftFromRecipe(recipe: Recipe | undefined, newKey: () => string): RecipeDraft {
-  if (!recipe) return { name: '', slots: [], ingredients: [emptyIngredient(newKey())], notes: '', excludedDays: {} };
+/** Modulo di partenza: la ricetta da modificare, oppure una nuova (col nome già scritto, se arriva da una ricerca). */
+export function draftFromRecipe(recipe: Recipe | undefined, newKey: () => string, newName = ''): RecipeDraft {
+  if (!recipe) return { name: newName, slots: [], ingredients: [emptyIngredient(newKey())], notes: '', excludedDays: {} };
   return {
     name: recipe.name,
     slots: [...recipe.slots],
