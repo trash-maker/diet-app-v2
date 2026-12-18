@@ -2,6 +2,14 @@
 
 Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 
+## [1.0.0](https://github.com/trash-maker/diet-app-v2/compare/v0.1.0...v1.0.0) (2026-12-18)
+
+### Funzionalità
+
+* **nutrition:** ricerca delle ricette senza accenti, prima nel nome poi negli ingredienti ([9bad21a](https://github.com/trash-maker/diet-app-v2/commit/9bad21a1352c5d43dff90d7ddb5c1166f1dda70a))
+* **web:** ricette, ricerca con conteggio, parola evidenziata e crea dal nome cercato ([639efbe](https://github.com/trash-maker/diet-app-v2/commit/639efbef32046d4871259393348d551e3c64ba51))
+* **web:** scelta della ricetta nel pasto con le usate di recente in cima ([6e149be](https://github.com/trash-maker/diet-app-v2/commit/6e149be2c89fb9f57d76b629bda40124d7289aad))
+
 ## 0.1.0 (2026-12-18)
 
 ### Funzionalità
