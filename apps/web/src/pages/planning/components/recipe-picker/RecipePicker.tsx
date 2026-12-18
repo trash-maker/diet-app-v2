@@ -1,12 +1,18 @@
 import { Link } from 'react-router-dom';
+import type { TextRange } from '@diet-app/nutrition';
 import { Dialog } from '@/components/dialog';
+import { Highlight } from '@/components/highlight';
 import styles from './RecipePicker.module.css';
 
 export interface PickerRecipe {
   id: string;
   name: string;
+  /** Parte del nome trovata dalla ricerca. */
+  nameRange?: TextRange;
   /** Ingredienti principali, già uniti in una riga. */
   ingredients: string;
+  /** Parte della riga degli ingredienti trovata dalla ricerca, quando non è nel nome. */
+  ingredientsRange?: TextRange;
   /** Quando è stata pianificata l'ultima volta ("Ieri"), se di recente. */
   last?: string;
 }
@@ -15,13 +21,21 @@ export interface RecipePickerProps {
   eyebrow: string;
   title: string;
   query: string;
-  available: readonly PickerRecipe[];
+  /** Riepilogo della ricerca ("3 ricette ammesse con “pollo”"), se se ne sta facendo una. */
+  status?: string;
+  /** Ricette ammesse, a gruppi: usate di recente e tutte, oppure trovate nel nome e negli ingredienti. */
+  groups: readonly PickerGroup[];
   selectedId: string | null;
   unavailable: readonly { id: string; name: string; reason: string }[];
   newRecipeTo: string;
   onQueryChange: (query: string) => void;
   onPick: (recipeId: string) => void;
   onBack: () => void;
+}
+
+export interface PickerGroup {
+  label: string;
+  recipes: readonly PickerRecipe[];
 }
 
 /** Elenco delle ricette ammesse per un piatto, con ricerca e motivo delle escluse. */
@@ -49,13 +63,16 @@ export function RecipePicker(props: RecipePickerProps) {
         <input type="search" className="input" placeholder="Nome o ingrediente" value={props.query} onChange={(e) => props.onQueryChange(e.target.value)} />
       </label>
 
-      <section aria-label="Ricette ammesse" className={styles.section}>
-        <p className={styles.count}>Ammesse · {props.available.length}</p>
-        {props.available.length === 0 ? (
-          <p className={styles.none}>Nessuna ricetta ammessa trovata.</p>
-        ) : (
+      <p role="status" className={styles.status}>
+        {props.status}
+      </p>
+
+      {props.groups.length === 0 && <p className={styles.none}>Nessuna ricetta ammessa trovata.</p>}
+      {props.groups.map((group) => (
+        <section key={group.label} aria-label={group.label} className={styles.section}>
+          <p className={styles.count}>{group.label}</p>
           <ul className={styles.list}>
-            {props.available.map((recipe) => {
+            {group.recipes.map((recipe) => {
               const selected = recipe.id === props.selectedId;
               return (
                 <li key={recipe.id}>
@@ -64,8 +81,12 @@ export function RecipePicker(props: RecipePickerProps) {
                       {selected ? '✓' : ''}
                     </span>
                     <span className={styles.text}>
-                      <span className={styles.name}>{recipe.name}</span>
-                      <span className={styles.ingredients}>{recipe.ingredients}</span>
+                      <span className={styles.name}>
+                        <Highlight text={recipe.name} range={recipe.nameRange} />
+                      </span>
+                      <span className={styles.ingredients}>
+                        <Highlight text={recipe.ingredients} range={recipe.ingredientsRange} />
+                      </span>
                     </span>
                     {recipe.last && <span className={styles.last}>{recipe.last}</span>}
                   </button>
@@ -73,8 +94,8 @@ export function RecipePicker(props: RecipePickerProps) {
               );
             })}
           </ul>
-        )}
-      </section>
+        </section>
+      ))}
 
       {props.unavailable.length > 0 && (
         <details className={styles.unavailable}>
