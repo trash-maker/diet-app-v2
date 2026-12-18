@@ -8,3 +8,4 @@ export * from './assignments';
 export * from './shopping';
 export * from './app-data';
 export * from './meal-draft';
+export * from './search';
