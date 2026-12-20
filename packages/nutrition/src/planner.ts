@@ -33,17 +33,55 @@ export const UNIT_LABELS: Readonly<Record<Unit, string>> = {
   qb: 'q.b.',
 };
 
-/** Reparti del negozio: raggruppano la lista della spesa. */
-export const AISLES = ['produce', 'meatFish', 'dairy', 'pantry', 'frozen'] as const;
+/** Reparti del negozio, nell'ordine del giro tra gli scaffali: raggruppano la lista della spesa. */
+export const AISLES = [
+  'biscuits',
+  'meat',
+  'bakery',
+  'breakfast',
+  'baking',
+  'milkEggs',
+  'chilled',
+  'fish',
+  'deli',
+  'pantry',
+  'pastaRice',
+  'produce',
+  'grainsLegumes',
+  'ethnic',
+  'frozen',
+] as const;
 export type Aisle = (typeof AISLES)[number];
 
 export const AISLE_LABELS: Readonly<Record<Aisle, string>> = {
+  biscuits: 'Biscotti',
+  meat: 'Carne',
+  bakery: 'Panificati',
+  breakfast: 'Colazione',
+  baking: 'Preparati per dolci',
+  milkEggs: 'Latte e uova',
+  chilled: 'Banco frigo',
+  fish: 'Pesce',
+  deli: 'Salumi e gastronomia',
+  pantry: 'Dispensa e spezie',
+  pastaRice: 'Pasta e riso',
   produce: 'Frutta e verdura',
-  meatFish: 'Carne e pesce',
-  dairy: 'Latte, uova e latticini',
-  pantry: 'Dispensa',
+  grainsLegumes: 'Cereali e legumi',
+  ethnic: 'Etnico',
   frozen: 'Surgelati',
 };
+
+/** Reparti di prima, quando erano cinque: chi li ha ancora nei dati salvati passa a questi. */
+export const LEGACY_AISLES: Readonly<Record<string, Aisle>> = {
+  meatFish: 'meat',
+  dairy: 'chilled',
+};
+
+/** Reparto da un valore salvato: quelli di prima diventano i nuovi, quelli sconosciuti la dispensa. */
+export function toAisle(value: unknown): Aisle {
+  if ((AISLES as readonly unknown[]).includes(value)) return value as Aisle;
+  return (typeof value === 'string' && LEGACY_AISLES[value]) || 'pantry';
+}
 
 /** Ingrediente di una ricetta, per una porzione. `quantity` è `null` per le dosi "quanto basta". */
 export interface Ingredient {

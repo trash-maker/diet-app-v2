@@ -30,62 +30,62 @@ const recipe = (id: string, name: string, slots: MealSlot[], rows: Row[], exclud
 
 const RECIPES: Recipe[] = [
   recipe('yogurt-avena', 'Yogurt e avena', ['breakfast', 'afternoonSnack'], [
-    ['Yogurt greco', 150, 'g', 'dairy'],
-    ['Fiocchi d’avena', 40, 'g', 'pantry'],
-    ['Miele', 1, 'cucchiai', 'pantry'],
+    ['Yogurt greco', 150, 'g', 'chilled'],
+    ['Fiocchi d’avena', 40, 'g', 'breakfast'],
+    ['Miele', 1, 'cucchiai', 'breakfast'],
   ]),
   recipe('pancake', 'Pancake proteici', ['breakfast'], [
-    ['Albumi', 100, 'ml', 'dairy'],
-    ['Farina d’avena', 40, 'g', 'pantry'],
+    ['Albumi', 100, 'ml', 'milkEggs'],
+    ['Farina d’avena', 40, 'g', 'baking'],
     ['Banana', 0.5, 'pz', 'produce'],
   ], { anna: [0, 1, 2, 3, 4, 5, 6] }),
   recipe('latte-cereali', 'Latte e cereali', ['breakfast'], [
-    ['Latte parzialmente scremato', 200, 'ml', 'dairy'],
-    ['Cereali integrali', 40, 'g', 'pantry'],
+    ['Latte parzialmente scremato', 200, 'ml', 'milkEggs'],
+    ['Cereali integrali', 40, 'g', 'breakfast'],
   ]),
   recipe('mela', 'Mela', ['morningSnack', 'afternoonSnack'], [['Mele', 1, 'pz', 'produce']]),
-  recipe('frutta-secca', 'Frutta secca', ['morningSnack', 'afternoonSnack'], [['Mandorle', 25, 'g', 'pantry']]),
+  recipe('frutta-secca', 'Frutta secca', ['morningSnack', 'afternoonSnack'], [['Mandorle', 25, 'g', 'produce']]),
   recipe('hummus-carote', 'Hummus e carote', ['morningSnack', 'afternoonSnack'], [
-    ['Ceci lessati', 80, 'g', 'pantry'],
-    ['Tahina', 10, 'g', 'pantry'],
+    ['Ceci lessati', 80, 'g', 'grainsLegumes'],
+    ['Tahina', 10, 'g', 'ethnic'],
     ['Carote', 150, 'g', 'produce'],
   ]),
   recipe('pasta-ceci', 'Pasta e ceci', ['lunch', 'dinner'], [
-    ['Pasta integrale', 70, 'g', 'pantry'],
-    ['Ceci lessati', 120, 'g', 'pantry'],
+    ['Pasta integrale', 70, 'g', 'pastaRice'],
+    ['Ceci lessati', 120, 'g', 'grainsLegumes'],
     ['Passata di pomodoro', 80, 'g', 'pantry'],
     ['Olio extravergine', 10, 'ml', 'pantry'],
     ['Rosmarino', null, 'qb', 'produce'],
   ], { anna: [5, 6] }, 'Cuoci la pasta nel sugo di ceci e aggiungi il rosmarino a fine cottura.'),
   recipe('insalata-farro', 'Insalata di farro', ['lunch'], [
-    ['Farro', 80, 'g', 'pantry'],
+    ['Farro', 80, 'g', 'grainsLegumes'],
     ['Pomodorini', 100, 'g', 'produce'],
-    ['Feta', 40, 'g', 'dairy'],
+    ['Feta', 40, 'g', 'chilled'],
     ['Olio extravergine', 10, 'ml', 'pantry'],
   ], { luca: [1, 3] }),
   recipe('riso-pollo', 'Riso basmati e pollo', ['lunch', 'dinner'], [
-    ['Riso basmati', 80, 'g', 'pantry'],
-    ['Petto di pollo', 150, 'g', 'meatFish'],
+    ['Riso basmati', 80, 'g', 'pastaRice'],
+    ['Petto di pollo', 150, 'g', 'meat'],
     ['Zucchine', 150, 'g', 'produce'],
   ]),
   recipe('salmone-patate', 'Salmone e patate', ['dinner'], [
-    ['Salmone', 150, 'g', 'meatFish'],
+    ['Salmone', 150, 'g', 'fish'],
     ['Patate', 200, 'g', 'produce'],
     ['Olio extravergine', 10, 'ml', 'pantry'],
     ['Limone', 0.5, 'pz', 'produce'],
   ], { marco: [4] }),
   recipe('frittata-zucchine', 'Frittata di zucchine', ['dinner'], [
-    ['Uova', 2, 'pz', 'dairy'],
+    ['Uova', 2, 'pz', 'milkEggs'],
     ['Zucchine', 200, 'g', 'produce'],
-    ['Parmigiano', 10, 'g', 'dairy'],
+    ['Parmigiano', 10, 'g', 'chilled'],
   ]),
   recipe('merluzzo-verdure', 'Merluzzo e verdure', ['dinner'], [
-    ['Merluzzo', 150, 'g', 'meatFish'],
+    ['Merluzzo', 150, 'g', 'fish'],
     ['Verdure miste surgelate', 200, 'g', 'frozen'],
   ]),
   recipe('pizza', 'Pizza margherita', ['dinner'], [
-    ['Impasto per pizza', 1, 'pz', 'pantry'],
-    ['Mozzarella', 80, 'g', 'dairy'],
+    ['Impasto per pizza', 1, 'pz', 'chilled'],
+    ['Mozzarella', 80, 'g', 'chilled'],
     ['Passata di pomodoro', 60, 'g', 'pantry'],
   ], { anna: [0, 1, 2, 3, 4] }),
 ];
@@ -130,5 +130,5 @@ export function createSampleData(today: IsoDate): AppData {
     }
   });
   // Un prodotto che non viene dai pasti, per mostrare che se ne possono aggiungere.
-  return addExtra(data, monday, { id: 'caffe', name: 'Caffè', quantity: 250, unit: 'g', aisle: 'pantry' });
+  return addExtra(data, monday, { id: 'caffe', name: 'Caffè', quantity: 250, unit: 'g', aisle: 'breakfast' });
 }

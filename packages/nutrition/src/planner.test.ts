@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AISLES,
+  AISLE_LABELS,
   addExtra,
   addParticipant,
   allowedRecipes,
@@ -24,6 +26,7 @@ import {
   setMeal,
   toggleAllowedDay,
   toggleChecked,
+  toAisle,
   type AppData,
   type Recipe,
 } from './index';
@@ -49,7 +52,7 @@ const salmon = recipe('salmon', 'Salmone e patate', {
   slots: ['dinner'],
   ingredients: [
     { name: 'pasta integrale ', quantity: 30, unit: 'g', aisle: 'pantry' },
-    { name: 'Salmone', quantity: 150, unit: 'g', aisle: 'meatFish' },
+    { name: 'Salmone', quantity: 150, unit: 'g', aisle: 'fish' },
   ],
 });
 
@@ -95,11 +98,12 @@ describe('lista della spesa', () => {
     data = setMeal(data, '2026-12-15', 'dinner', [{ recipeId: 'salmon', participantIds: ['anna'] }]);
     data = setMeal(data, '2026-12-21', 'dinner', [{ recipeId: 'salmon', participantIds: ['anna'] }]);
     const groups = buildShoppingList(data.meals, ['2026-12-14', '2026-12-15'], data.recipes);
-    expect(groups.map((g) => g.aisle)).toEqual(['produce', 'meatFish', 'pantry']);
-    expect(groups[2]?.items).toEqual([
+    // Nell'ordine dei reparti: Pesce, Dispensa e spezie, Frutta e verdura.
+    expect(groups.map((g) => g.aisle)).toEqual(['fish', 'pantry', 'produce']);
+    expect(groups[1]?.items).toEqual([
       { key: 'pasta integrale|g', name: 'Pasta integrale', unit: 'g', quantity: 170, aisle: 'pantry', recipes: ['Pasta e ceci', 'Salmone e patate'] },
     ]);
-    expect(groups[0]?.items[0]?.quantity).toBeNull();
+    expect(groups[2]?.items[0]?.quantity).toBeNull();
   });
 
   it('arrotonda per eccesso i pezzi, solo sul totale della settimana', () => {
@@ -107,7 +111,7 @@ describe('lista della spesa', () => {
       slots: ['breakfast'],
       ingredients: [
         { name: 'Banana', quantity: 0.5, unit: 'pz', aisle: 'produce' },
-        { name: 'Uova', quantity: 1, unit: 'pz', aisle: 'dairy' },
+        { name: 'Uova', quantity: 1, unit: 'pz', aisle: 'milkEggs' },
         { name: 'Farina', quantity: 12.5, unit: 'g', aisle: 'pantry' },
       ],
     });
@@ -303,5 +307,48 @@ describe('unione dei dati (dalla demo all’account)', () => {
     expect(isEmptyAppData(emptyAppData())).toBe(true);
     expect(isEmptyAppData(demo)).toBe(false);
     expect(mergeAppData(emptyAppData(), demo)).toEqual(demo);
+  });
+});
+
+describe('reparti', () => {
+  it('sono quindici, ognuno col suo nome, nell’ordine della spesa', () => {
+    expect(AISLES).toHaveLength(15);
+    expect(AISLES.map((a) => AISLE_LABELS[a])).toEqual([
+      'Biscotti',
+      'Carne',
+      'Panificati',
+      'Colazione',
+      'Preparati per dolci',
+      'Latte e uova',
+      'Banco frigo',
+      'Pesce',
+      'Salumi e gastronomia',
+      'Dispensa e spezie',
+      'Pasta e riso',
+      'Frutta e verdura',
+      'Cereali e legumi',
+      'Etnico',
+      'Surgelati',
+    ]);
+  });
+
+  it('converte i reparti di prima e scarta quelli sconosciuti', () => {
+    expect(toAisle('meatFish')).toBe('meat');
+    expect(toAisle('dairy')).toBe('chilled');
+    expect(toAisle('produce')).toBe('produce');
+    expect(toAisle('fish')).toBe('fish');
+    expect(toAisle('boh')).toBe('pantry');
+    expect(toAisle(undefined)).toBe('pantry');
+  });
+
+  it('i dati salvati con i reparti di prima si leggono con quelli nuovi', () => {
+    const saved = {
+      ...emptyAppData(),
+      recipes: [{ id: 'r', name: 'Uova e salmone', slots: ['dinner'], ingredients: [{ name: 'Uova', quantity: 2, unit: 'pz', aisle: 'dairy' }, { name: 'Salmone', quantity: 100, unit: 'g', aisle: 'meatFish' }] }],
+      extras: { '2026-12-21': [{ id: 'e', name: 'Latte', quantity: 1, unit: 'pz', aisle: 'dairy' }] },
+    };
+    const data = parseAppData(saved);
+    expect(data?.recipes[0]?.ingredients.map((i) => i.aisle)).toEqual(['chilled', 'meat']);
+    expect(data?.extras['2026-12-21']?.[0]?.aisle).toBe('chilled');
   });
 });

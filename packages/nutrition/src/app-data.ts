@@ -1,5 +1,5 @@
 import { MEAL_SLOTS, type MealSlot } from './meals';
-import { AISLES, TONES, UNITS, type AppData, type DayMeals, type ExtraItem, type Ingredient, type Meal, type Participant, type Portion, type Recipe } from './planner';
+import { TONES, UNITS, toAisle, type AppData, type DayMeals, type ExtraItem, type Ingredient, type Meal, type Participant, type Portion, type Recipe } from './planner';
 import { WEEKDAYS, isIsoDate, type IsoDate, type Weekday } from './week';
 
 export function emptyAppData(): AppData {
@@ -25,7 +25,7 @@ function parseIngredient(value: unknown): Ingredient | null {
   if (!isObject(value) || !isString(value.name)) return null;
   const unit = oneOf(UNITS, value.unit) ? value.unit : 'g';
   const quantity = typeof value.quantity === 'number' && Number.isFinite(value.quantity) && unit !== 'qb' ? value.quantity : null;
-  return { name: value.name, quantity, unit, aisle: oneOf(AISLES, value.aisle) ? value.aisle : 'pantry' };
+  return { name: value.name, quantity, unit, aisle: toAisle(value.aisle) };
 }
 
 function parseExtra(value: unknown): ExtraItem | null {
