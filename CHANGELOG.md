@@ -2,6 +2,13 @@
 
 Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 
+## [1.1.0](https://github.com/trash-maker/diet-app-v2/compare/v1.0.0...v1.1.0) (2026-12-20)
+
+### Funzionalità
+
+* **db:** converte nel database i reparti di prima ([ceb2f9c](https://github.com/trash-maker/diet-app-v2/commit/ceb2f9c8d15c480819617e5f56a129dab0737306))
+* **nutrition:** quindici reparti nell'ordine della spesa, con conversione dei vecchi ([bee14d7](https://github.com/trash-maker/diet-app-v2/commit/bee14d7bea312148afb82f6ba808e6ae7f8629f5))
+
 ## [1.0.0](https://github.com/trash-maker/diet-app-v2/compare/v0.1.0...v1.0.0) (2026-12-18)
 
 ### Funzionalità
