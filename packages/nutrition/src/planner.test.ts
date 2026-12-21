@@ -351,4 +351,16 @@ describe('reparti', () => {
     expect(data?.recipes[0]?.ingredients.map((i) => i.aisle)).toEqual(['chilled', 'meat']);
     expect(data?.extras['2026-12-21']?.[0]?.aisle).toBe('chilled');
   });
+
+  it('una demo salvata con i reparti di prima entra nell’account con quelli nuovi', () => {
+    const oldDemo = parseAppData({
+      ...emptyAppData(),
+      recipes: [{ id: 'r', name: 'Salmone', slots: ['dinner'], ingredients: [{ name: 'Salmone', quantity: 100, unit: 'g', aisle: 'meatFish' }] }],
+      extras: { '2026-12-21': [{ id: 'e', name: 'Yogurt', quantity: 1, unit: 'pz', aisle: 'dairy' }] },
+    });
+    if (!oldDemo) throw new Error('demo non valida');
+    const merged = mergeAppData(emptyAppData(), oldDemo);
+    expect(merged.recipes[0]?.ingredients[0]?.aisle).toBe('meat');
+    expect(merged.extras['2026-12-21']?.[0]?.aisle).toBe('chilled');
+  });
 });
