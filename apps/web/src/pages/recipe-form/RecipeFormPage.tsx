@@ -18,12 +18,12 @@ const SLOT_OPTIONS = MEAL_SLOTS.map((slot) => ({ slot, label: MEAL_SLOT_LABELS[s
 /** Nuova ricetta o modifica di una esistente (`/ricette/:id/modifica`). */
 export function RecipeFormPage() {
   const { theme, setTheme } = useTheme();
-  const { data, saveFailed } = useAppData();
+  const { data, saveAlert } = useAppData();
   const { id } = useParams();
   const recipe = id ? data.recipes.find((r) => r.id === id) : undefined;
 
   return (
-    <AppShell active="recipes" theme={theme} onThemeChange={setTheme} saveFailed={saveFailed}>
+    <AppShell active="recipes" theme={theme} onThemeChange={setTheme} saveAlert={saveAlert}>
       {id && !recipe ? (
         <EmptyState
           title="Ricetta non trovata"

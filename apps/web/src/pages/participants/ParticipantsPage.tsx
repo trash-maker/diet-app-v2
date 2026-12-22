@@ -32,7 +32,7 @@ const recipesLabel = (count: number) => (count === 1 ? '1 ricetta ammessa' : `${
 /** Le persone che seguono la dieta: aggiunta, modifica e rimozione. */
 export function ParticipantsPage() {
   const { theme, setTheme } = useTheme();
-  const { data, update, saveFailed } = useAppData();
+  const { data, update, saveAlert } = useAppData();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
@@ -87,7 +87,7 @@ export function ParticipantsPage() {
         : `Copia i giorni ammessi di ${sourceName}: comodo per chi segue la stessa dieta.`;
 
   return (
-    <AppShell active="participants" theme={theme} onThemeChange={setTheme} saveFailed={saveFailed}>
+    <AppShell active="participants" theme={theme} onThemeChange={setTheme} saveAlert={saveAlert}>
       <div className={styles.head}>
         <div className={styles.titles}>
           <h1>Partecipanti</h1>

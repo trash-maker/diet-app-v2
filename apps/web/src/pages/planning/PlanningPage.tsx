@@ -35,7 +35,7 @@ const SLOTS = MEAL_SLOTS.map((slot) => ({ slot, label: MEAL_SLOT_LABELS[slot] })
 /** Pianificazione dei pasti della settimana scelta, con la finestra per comporre ogni pasto. */
 export function PlanningPage({ view }: PlanningPageProps) {
   const { theme, setTheme } = useTheme();
-  const { data, update, saveFailed } = useAppData();
+  const { data, update, saveAlert } = useAppData();
   const { user } = useSession();
   const [hintClosed, setHintClosed] = useState(false);
   const week = useWeekParams();
@@ -162,7 +162,7 @@ export function PlanningPage({ view }: PlanningPageProps) {
   }
 
   return (
-    <AppShell active="planning" theme={theme} onThemeChange={setTheme} saveFailed={saveFailed}>
+    <AppShell active="planning" theme={theme} onThemeChange={setTheme} saveAlert={saveAlert}>
       {showPasswordHint && <PasswordHint to={routes.password} onClose={handleCloseHint} />}
       <div className={styles.toolbar}>
         <WeekHeader

@@ -11,8 +11,8 @@ export interface AppShellProps {
   active?: AppSection;
   theme: ThemeOption;
   onThemeChange: (theme: ThemeOption) => void;
-  /** Vero se l'ultimo salvataggio nel browser non è riuscito. */
-  saveFailed?: boolean;
+  /** Avviso da mostrare se l'ultimo salvataggio nel browser non è riuscito. */
+  saveAlert?: string | null;
   children: ReactNode;
 }
 
@@ -23,7 +23,7 @@ const SECTIONS: { id: AppSection; label: string; to: string }[] = [
 ];
 
 /** Cornice delle pagine dell'app: barra con logo, sezioni e tema, poi il contenuto. */
-export function AppShell({ active, theme, onThemeChange, saveFailed, children }: AppShellProps) {
+export function AppShell({ active, theme, onThemeChange, saveAlert, children }: AppShellProps) {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -50,9 +50,9 @@ export function AppShell({ active, theme, onThemeChange, saveFailed, children }:
           <ThemeToggle value={theme} onChange={onThemeChange} />
         </div>
       </header>
-      {saveFailed && (
+      {saveAlert && (
         <p role="alert" className={styles.alert}>
-          Il browser non ha salvato l’ultima modifica: lo spazio è pieno o il salvataggio è disattivato.
+          {saveAlert}
         </p>
       )}
       <main className={styles.main}>{children}</main>
