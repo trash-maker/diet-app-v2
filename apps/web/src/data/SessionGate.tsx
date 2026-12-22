@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { AccountBar } from '@/components/account-bar';
 import { DemoBanner } from '@/components/demo-banner';
 import { DemoImportBanner } from '@/components/demo-import-banner';
 import { describeSync } from '@/lib/sync-status';
 import { routes } from '@/routes';
+import { requestPersistentStorage } from './storage-health';
 import { useDemoImport, type DemoImportOffer } from './useDemoImport';
 import { useSession } from './useSession';
 import { useSyncState } from './useSyncState';
@@ -16,6 +18,10 @@ export function SessionGate() {
   const { mode, loading, user, cloud, resetDemo, leave, signOut } = useSession();
   const sync = useSyncState(cloud);
   const demoImport = useDemoImport();
+  // Scelta una modalità ci sono dati da tenere: si chiede di non cancellarli quando manca spazio.
+  useEffect(() => {
+    if (mode) void requestPersistentStorage();
+  }, [mode]);
   if (loading) return null;
   if (!mode) return <Navigate to={routes.home} replace />;
 

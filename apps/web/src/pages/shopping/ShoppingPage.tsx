@@ -45,7 +45,7 @@ interface Removed {
 /** Lista della spesa della settimana scelta: i prodotti dei pasti più quelli aggiunti a mano. */
 export function ShoppingPage() {
   const { theme, setTheme } = useTheme();
-  const { data, update, saveFailed } = useAppData();
+  const { data, update, saveAlert } = useAppData();
   const week = useWeekParams();
   const [hideTaken, setHideTaken] = useState(false);
   const [removed, setRemoved] = useState<Removed | null>(null);
@@ -100,7 +100,7 @@ export function ShoppingPage() {
   );
 
   return (
-    <AppShell active="planning" theme={theme} onThemeChange={setTheme} saveFailed={saveFailed}>
+    <AppShell active="planning" theme={theme} onThemeChange={setTheme} saveAlert={saveAlert}>
       <div className={styles.toolbar}>
         <WeekHeader
           title={weekTitle(week.weekStart, week.today)}

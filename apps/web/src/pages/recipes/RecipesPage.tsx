@@ -37,7 +37,7 @@ const asName = (query: string) => {
 /** Ricettario: elenco con ricerca, scheda della ricetta e giorni ammessi per persona. */
 export function RecipesPage() {
   const { theme, setTheme } = useTheme();
-  const { data, update, saveFailed } = useAppData();
+  const { data, update, saveAlert } = useAppData();
   const narrow = useMediaQuery('(max-width: 760px)');
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState('');
@@ -105,7 +105,7 @@ export function RecipesPage() {
   );
 
   return (
-    <AppShell active="recipes" theme={theme} onThemeChange={setTheme} saveFailed={saveFailed}>
+    <AppShell active="recipes" theme={theme} onThemeChange={setTheme} saveAlert={saveAlert}>
       <div className={styles.head}>
         <h1>Ricette</h1>
         <Link to={routes.recipeNew} className="btn btnPrimary">
