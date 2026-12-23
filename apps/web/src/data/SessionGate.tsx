@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useOutletContext } from 'react-router-dom';
 import { AccountBar } from '@/components/account-bar';
 import { DemoBanner } from '@/components/demo-banner';
 import { DemoImportBanner } from '@/components/demo-import-banner';
@@ -9,6 +9,13 @@ import { requestPersistentStorage } from './storage-health';
 import { useDemoImport, type DemoImportOffer } from './useDemoImport';
 import { useSession } from './useSession';
 import { useSyncState } from './useSyncState';
+
+interface SessionGateContext {
+  demoImportPending: boolean;
+}
+
+/** Vero finché c'è da rispondere all'invito a portare la demo nell'account: gli altri suggerimenti aspettano. */
+export const useDemoImportPending = (): boolean => useOutletContext<SessionGateContext | undefined>()?.demoImportPending ?? false;
 
 /**
  * Rotta-cornice delle pagine dell'app: senza una modalità scelta riporta alla landing;
@@ -60,7 +67,7 @@ export function SessionGate() {
       {demoImport.offer && (
         <DemoImportBanner summary={describeOffer(demoImport.offer)} onAccept={demoImport.accept} onDismiss={demoImport.dismiss} />
       )}
-      <Outlet />
+      <Outlet context={{ demoImportPending: demoImport.pending } satisfies SessionGateContext} />
     </>
   );
 }

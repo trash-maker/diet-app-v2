@@ -35,8 +35,9 @@ export function useDemoImport() {
   const [dismissedNow, setDismissedNow] = useState<string | null>(null);
   const dismissed = user ? dismissedNow === user.id || readDismissed(user.id) : false;
 
-  const offer: DemoImportOffer | null =
-    mode === 'cloud' && cloud && sync.lastSyncedAt !== null && !dismissed && !isEmptyAppData(demoData) ? summarize(demoData) : null;
+  // C'è una demo su cui decidere: vero anche prima che l'invito compaia, in attesa della sincronizzazione.
+  const pending = mode === 'cloud' && cloud !== null && !dismissed && !isEmptyAppData(demoData);
+  const offer: DemoImportOffer | null = pending && sync.lastSyncedAt !== null ? summarize(demoData) : null;
 
   const accept = useCallback(() => {
     if (!cloud) return;
@@ -55,7 +56,7 @@ export function useDemoImport() {
     setDismissedNow(user.id);
   }, [user]);
 
-  return { offer, accept, dismiss };
+  return { offer, pending, accept, dismiss };
 }
 
 function summarize(data: AppData): DemoImportOffer {
