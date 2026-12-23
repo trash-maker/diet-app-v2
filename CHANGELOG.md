@@ -2,6 +2,12 @@
 
 Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 
+## [1.2.0](https://github.com/trash-maker/diet-app-v2/compare/v1.1.0...v1.2.0) (2026-12-23)
+
+### Funzionalità
+
+* **web:** accedi con email e password, oltre che con il link ([2139fd3](https://github.com/trash-maker/diet-app-v2/commit/2139fd35082d4d2fdebd3e9bd6c85c4a627c680b))
+
 ## [1.1.0](https://github.com/trash-maker/diet-app-v2/compare/v1.0.0...v1.1.0) (2026-12-20)
 
 ### Funzionalità
