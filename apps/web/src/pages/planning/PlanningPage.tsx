@@ -5,7 +5,7 @@ import { AppShell } from '@/components/app-shell';
 import { EmptyState } from '@/components/empty-state';
 import { ViewTabs } from '@/components/view-tabs';
 import { WeekHeader } from '@/components/week-header';
-import { createSampleData, useAppData } from '@/data';
+import { closePasswordHint, createSampleData, shouldHintPassword, useAppData, useSession } from '@/data';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useWeekParams } from '@/hooks/useWeekParams';
 import { WEEKDAY_SHORT, dayOfMonth, formatDayLong, formatWeekRange, formatWeekday, formatWeekdayShort, weekTitle } from '@/lib/dates';
@@ -16,6 +16,7 @@ import { DayByPerson } from './components/day-by-person';
 import { DayCards } from './components/day-cards';
 import { DayStrip } from './components/day-strip';
 import { MealEditor } from './components/meal-editor';
+import { PasswordHint } from './components/password-hint';
 import { PersonFilter } from './components/person-filter';
 import { RecipePicker } from './components/recipe-picker';
 import { WeekAgenda } from './components/week-agenda';
@@ -35,6 +36,8 @@ const SLOTS = MEAL_SLOTS.map((slot) => ({ slot, label: MEAL_SLOT_LABELS[slot] })
 export function PlanningPage({ view }: PlanningPageProps) {
   const { theme, setTheme } = useTheme();
   const { data, update, saveFailed } = useAppData();
+  const { user } = useSession();
+  const [hintClosed, setHintClosed] = useState(false);
   const week = useWeekParams();
   const narrow = useMediaQuery('(max-width: 760px)');
   const [personId, setPersonId] = useState<string | null>(null);
@@ -44,6 +47,12 @@ export function PlanningPage({ view }: PlanningPageProps) {
   const dates = weekDates(week.weekStart);
   const filter = data.participants.some((p) => p.id === personId) ? personId : null;
   const ready = data.participants.length > 0 && data.recipes.length > 0;
+
+  const showPasswordHint = user !== null && !hintClosed && shouldHintPassword(user.id);
+  const handleCloseHint = () => {
+    if (user) closePasswordHint(user.id);
+    setHintClosed(true);
+  };
 
   const dayStrip = (
     <DayStrip
@@ -154,6 +163,7 @@ export function PlanningPage({ view }: PlanningPageProps) {
 
   return (
     <AppShell active="planning" theme={theme} onThemeChange={setTheme} saveFailed={saveFailed}>
+      {showPasswordHint && <PasswordHint to={routes.password} onClose={handleCloseHint} />}
       <div className={styles.toolbar}>
         <WeekHeader
           title={weekTitle(week.weekStart, week.today)}

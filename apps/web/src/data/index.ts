@@ -7,7 +7,8 @@ export { useAppData } from './useAppData';
 export { useSession } from './useSession';
 export { createSampleData } from './sample-data';
 export { newId } from './ids';
-export { loginLinkProblem, sendLoginLink } from './cloud';
+export { loginLinkProblem, passwordLoginProblem, sendLoginLink, setPassword, setPasswordProblem, signInWithPassword } from './cloud';
+export { closePasswordHint, shouldHintPassword } from './password-hint';
 export {
   createInvite,
   familyProblem,

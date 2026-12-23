@@ -6,6 +6,7 @@ import { JoinPage } from '@/pages/join/JoinPage';
 import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { ParticipantsPage } from '@/pages/participants/ParticipantsPage';
+import { PasswordPage } from '@/pages/password/PasswordPage';
 import { PlanningPage } from '@/pages/planning/PlanningPage';
 import { RecipeFormPage } from '@/pages/recipe-form/RecipeFormPage';
 import { RecipesPage } from '@/pages/recipes/RecipesPage';
@@ -19,6 +20,7 @@ export function App() {
         <Routes>
           <Route path={routes.home} element={<HomePage />} />
           <Route path={routes.login} element={<LoginPage />} />
+          <Route path={routes.password} element={<PasswordPage />} />
           <Route path={routes.join} element={<JoinPage />} />
           {/* Le pagine dell'app richiedono una modalità: la demo o l'account. */}
           <Route element={<SessionGate />}>
