@@ -5,7 +5,7 @@ import { AppShell } from '@/components/app-shell';
 import { EmptyState } from '@/components/empty-state';
 import { ViewTabs } from '@/components/view-tabs';
 import { WeekHeader } from '@/components/week-header';
-import { closePasswordHint, createSampleData, shouldHintPassword, useAppData, useSession } from '@/data';
+import { closePasswordHint, createSampleData, shouldHintPassword, useAppData, useDemoImportPending, useSession } from '@/data';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useWeekParams } from '@/hooks/useWeekParams';
 import { WEEKDAY_SHORT, dayOfMonth, formatDayLong, formatWeekRange, formatWeekday, formatWeekdayShort, weekTitle } from '@/lib/dates';
@@ -37,6 +37,7 @@ export function PlanningPage({ view }: PlanningPageProps) {
   const { theme, setTheme } = useTheme();
   const { data, update, saveAlert } = useAppData();
   const { user } = useSession();
+  const demoImportPending = useDemoImportPending();
   const [hintClosed, setHintClosed] = useState(false);
   const week = useWeekParams();
   const narrow = useMediaQuery('(max-width: 760px)');
@@ -48,7 +49,8 @@ export function PlanningPage({ view }: PlanningPageProps) {
   const filter = data.participants.some((p) => p.id === personId) ? personId : null;
   const ready = data.participants.length > 0 && data.recipes.length > 0;
 
-  const showPasswordHint = user !== null && !hintClosed && shouldHintPassword(user.id);
+  // Un riquadro alla volta: prima l'invito della demo, poi la password.
+  const showPasswordHint = user !== null && !demoImportPending && !hintClosed && shouldHintPassword(user.id);
   const handleCloseHint = () => {
     if (user) closePasswordHint(user.id);
     setHintClosed(true);
