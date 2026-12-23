@@ -2,6 +2,15 @@
 
 Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 
+## [1.3.0](https://github.com/trash-maker/diet-app-v2/compare/v1.2.0...v1.3.0) (2026-12-23)
+
+### Funzionalità
+
+* **web:** chiedi spazio persistente e spiega quando il browser è pieno ([57a4573](https://github.com/trash-maker/diet-app-v2/commit/57a4573f3952b18beb38c4a97f2edbde32b270de))
+* **web:** mostra un riquadro alla volta dopo l'accesso ([7fcec50](https://github.com/trash-maker/diet-app-v2/commit/7fcec50b1ba741e869c6462f4baa7c6d5856f202))
+* **web:** proponi di portare i dati della demo nell'account ([1ef74a9](https://github.com/trash-maker/diet-app-v2/commit/1ef74a991f3e72a777708de75f8c2e5bf35aed36))
+* **web:** rendi l'app installabile e utilizzabile offline ([6944b78](https://github.com/trash-maker/diet-app-v2/commit/6944b78a900ccd329c01450c1be8aa55833dbca1))
+
 ## [1.2.0](https://github.com/trash-maker/diet-app-v2/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 ### Funzionalità
