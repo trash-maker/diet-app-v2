@@ -45,6 +45,7 @@ export function SessionGate() {
         tone={tone}
         onRetry={sync.error && sync.online ? () => cloud?.syncNow() : undefined}
         familyTo={routes.family}
+        passwordTo={routes.password}
         onSignOut={handleSignOut}
       />
       <Outlet />

@@ -11,11 +11,13 @@ export interface AccountBarProps {
   onRetry?: () => void;
   /** Percorso della pagina della famiglia (membri e inviti). */
   familyTo: string;
+  /** Percorso della pagina per impostare o cambiare la password. */
+  passwordTo: string;
   onSignOut: () => void;
 }
 
 /** Striscia in cima all'app con l'account: chi è collegato e come va la sincronizzazione. */
-export function AccountBar({ email, status, tone, onRetry, familyTo, onSignOut }: AccountBarProps) {
+export function AccountBar({ email, status, tone, onRetry, familyTo, passwordTo, onSignOut }: AccountBarProps) {
   return (
     <aside className={styles.bar} aria-label="Account">
       <p className={styles.text}>
@@ -33,6 +35,9 @@ export function AccountBar({ email, status, tone, onRetry, familyTo, onSignOut }
         )}
         <Link to={familyTo} className={styles.action}>
           Famiglia
+        </Link>
+        <Link to={passwordTo} className={styles.action}>
+          Password
         </Link>
         <button type="button" className={styles.action} onClick={onSignOut}>
           Esci

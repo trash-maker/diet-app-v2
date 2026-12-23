@@ -1,5 +1,15 @@
 export { cloudConfig } from './config';
-export { getAuth, loginLinkProblem, sendLoginLink, signOut, subscribeAuth } from './auth';
+export {
+  getAuth,
+  loginLinkProblem,
+  passwordLoginProblem,
+  sendLoginLink,
+  setPassword,
+  setPasswordProblem,
+  signInWithPassword,
+  signOut,
+  subscribeAuth,
+} from './auth';
 export type { AccountUser, AuthState, LoginLinkProblem } from './auth';
 export { createCloudDataSource } from './cloud-data-source';
 export type { CloudDataSource, CloudSyncState } from './cloud-data-source';

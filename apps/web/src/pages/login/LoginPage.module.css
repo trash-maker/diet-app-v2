@@ -33,3 +33,26 @@
 }
 
 .again { align-self: flex-start; }
+
+/* "oppure" tra due linee */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--color-error-soft);
+}
